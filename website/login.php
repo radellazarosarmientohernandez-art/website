@@ -4,11 +4,11 @@ require_once "conexion.php";
 
 function destinoSeguro($destino) {
     $destino = (string)$destino;
-    // Solo se permite volver al detalle de un producto del catálogo.
-    if (preg_match('/^index\.php\?id=[1-9][0-9]*(?:#interes)?$/', $destino)) {
+    // Permite regresar al catálogo o a un detalle de producto.
+    if ($destino === "index.php" || preg_match('/^index\\.php\\?id=[1-9][0-9]*(?:#interes)?$/', $destino)) {
         return $destino;
     }
-    return "mi_cuenta.php";
+    return "index.php";
 }
 
 $destinoRetorno = destinoSeguro($_POST["return"] ?? $_GET["return"] ?? "");
