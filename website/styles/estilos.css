@@ -1712,3 +1712,32 @@ select,
  .paginacion-controles { width:100%; }
  .saltar-pagina { order:5; }
 }
+
+
+/* Corrección de visibilidad de los campos del buscador desplegable del catálogo.
+   Mantiene los controles visibles independientemente de los estilos globales de formularios. */
+.busqueda-lateral .panel-filtros .filtro-campo {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 0;
+}
+.busqueda-lateral .panel-filtros .filtro-campo > span {
+    display: block !important;
+    visibility: visible !important;
+}
+.busqueda-lateral .panel-filtros .filtro-campo input,
+.busqueda-lateral .panel-filtros .filtro-campo select {
+    display: block !important;
+    position: static !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 44px !important;
+    pointer-events: auto !important;
+}
+.busqueda-lateral .panel-filtros .filtros-botones {
+    display: grid !important;
+    visibility: visible !important;
+}
