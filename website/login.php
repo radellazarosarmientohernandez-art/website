@@ -42,7 +42,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $consulta->execute([$usuario]);
     $datos = $consulta->fetch(PDO::FETCH_ASSOC);
 
-    if ($datos && password_verify($password, $datos["password"])) {
+    // Los registros nuevos usan prehash para evitar el límite de 72 bytes de bcrypt.
+    // La primera comprobación mantiene compatibilidad con las contraseñas ya existentes.
+    $passwordPrehash = base64_encode(hash("sha384", $password, true));
+    if ($datos && (password_verify($password, $datos["password"]) || password_verify($passwordPrehash, $datos["password"]))) {
         session_regenerate_id(true);
         $_SESSION["usuario_id"] = (int)$datos["id"];
         $_SESSION["usuario"] = $datos["usuario"];
