@@ -64,7 +64,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="login-body">
-<?php $paginaActiva="catalogo"; $tituloCabecera="Iniciar sesión"; $descripcionCabecera="Accede a tu cuenta para gestionar tus publicaciones."; require __DIR__ . "/includes/header.php"; ?>
 <section class="login-container">
     <a class="enlace-volver" href="index.php">← Volver al catálogo</a>
     <h1>Galantis Shop</h1>
