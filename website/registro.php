@@ -116,7 +116,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="login-body">
-<?php $paginaActiva="catalogo"; $tituloCabecera="Crear una cuenta"; $descripcionCabecera="Únete a Galantis Shop y publica tus productos."; require __DIR__ . "/includes/header.php"; ?>
 <section class="login-container registro-container">
     <a class="enlace-volver" href="index.php">← Volver al catálogo</a>
     <h1>Crear una cuenta</h1>
