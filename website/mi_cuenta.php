@@ -328,21 +328,13 @@ if ($idEditarGet) {
     $imagenesEditar = $q->fetchAll(PDO::FETCH_ASSOC);
 }
 
-if ($esAdmin) {
-    $q = $conexion->query(
-        "SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor,
-                (SELECT imagen FROM contenido_imagenes WHERE contenido_id=c.id ORDER BY id LIMIT 1) AS portada
-         FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id ORDER BY c.id DESC"
-    );
-} else {
-    $q = $conexion->prepare(
-        "SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor,
-                (SELECT imagen FROM contenido_imagenes WHERE contenido_id=c.id ORDER BY id LIMIT 1) AS portada
-         FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id
-         WHERE c.usuario_id=? ORDER BY c.id DESC"
-    );
-    $q->execute([$usuarioId]);
-}
+// Prioriza los productos que han despertado más interés entre los usuarios.
+$sqlProductosCuenta="SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor,
+ (SELECT imagen FROM contenido_imagenes WHERE contenido_id=c.id ORDER BY id LIMIT 1) AS portada,
+ (SELECT COUNT(*) FROM intereses i WHERE i.producto_id=c.id) AS total_interesados
+ FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id";
+if($esAdmin){$q=$conexion->query($sqlProductosCuenta." ORDER BY total_interesados DESC,c.fecha_actualizacion DESC,c.id DESC");}
+else{$q=$conexion->prepare($sqlProductosCuenta." WHERE c.usuario_id=? ORDER BY total_interesados DESC,c.fecha_actualizacion DESC,c.id DESC");$q->execute([$usuarioId]);}
 $contenidos = $q->fetchAll(PDO::FETCH_ASSOC);
 
 $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
@@ -351,7 +343,8 @@ $tabCuenta = $_GET["tab"] ?? (isset($_GET["actividad"]) ? ($_GET["tab"] ?? "mens
 if ($tabCuenta === "conversaciones") $tabCuenta = "mensajes";
 if ($tabCuenta === "mis_intereses") $tabCuenta = "productos_interes";
 if ($tabCuenta === "notificaciones") $tabCuenta = "personas_interesadas";
-if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes", "personas_interesadas"], true)) $tabCuenta = "perfil";
+if ($tabCuenta === "personas_interesadas" || $tabCuenta === "notificaciones") $tabCuenta = "productos";
+if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes"], true)) $tabCuenta = "perfil";
 $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 ?>
 <!DOCTYPE html>
@@ -363,29 +356,9 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="cuenta-body">
-<header class="header">
-    <div class="header-principal">
-        <h2><a class="marca" href="index.php"><span class="marca-texto"><span>Galantis Shop</span></span></a></h2>
-        <nav class="header-usuario">
-            <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?= h(inicialUsuario($_SESSION["usuario"])) ?></span><span><strong><?= h($_SESSION["usuario"]) ?></strong><small><?= $esAdmin ? "Administrador" : "Miembro" ?></small></span></span></span>
-            <a class="boton boton-cabecera boton-cabecera-secundario" href="index.php">Ver catálogo</a>
-            <?php if ($esAdmin): ?><a class="boton boton-cabecera boton-cabecera-secundario" href="admin_usuarios.php">Usuarios</a><?php endif; ?>
-            <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
-        </nav>
-    </div>
-    <span class="etiqueta">Área personal</span>
-    <h1 class="catalogo-titulo"><?= $esAdmin ? "Panel de administración" : "Mi cuenta" ?></h1>
-    <p class="catalogo-descripcion"><?= $esAdmin ? "Gestiona productos, usuarios y tu perfil." : "Administra tus productos y tus datos personales." ?></p>
-</header>
+<?php $paginaActiva=$tabCuenta==="productos_interes"?"productos_interes":($tabCuenta==="mensajes"?"mensajes":($tabCuenta==="productos"?"productos":"perfil")); $tituloCabecera=$esAdmin?"Panel de administración":"Mi cuenta"; $descripcionCabecera=$esAdmin?"Gestiona tus publicaciones, actividad y perfil.":"Administra tus publicaciones y tus datos personales."; require __DIR__ . "/includes/header.php"; ?>
 
 <main class="pagina cuenta-pagina">
-    <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Secciones de Mi cuenta">
-        <a class="pestana-mensajes <?= $tabCuenta === "perfil" ? "activa" : "" ?>" href="mi_cuenta.php?tab=perfil">Perfil</a>
-        <a class="pestana-mensajes <?= $tabCuenta === "productos" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos">Productos Publicados<?php if (count($contenidos) > 0): ?><span aria-label="<?= count($contenidos) ?> productos publicados"><?= count($contenidos) > 99 ? "99+" : count($contenidos) ?></span><?php endif; ?></a>
-        <a class="pestana-mensajes <?= $tabCuenta === "productos_interes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos_interes">Productos de Interés<?php if ($productosInteresCount > 0): ?><span aria-label="<?= $productosInteresCount ?> productos de interés"><?= $productosInteresCount > 99 ? "99+" : $productosInteresCount ?></span><?php endif; ?></a>
-        <a class="pestana-mensajes <?= $tabCuenta === "personas_interesadas" ? "activa" : "" ?>" href="mi_cuenta.php?tab=personas_interesadas">Personas Interesadas<?php if ($personasInteresadasCount > 0): ?><span aria-label="<?= $personasInteresadasCount ?> personas interesadas"><?= $personasInteresadasCount > 99 ? "99+" : $personasInteresadasCount ?></span><?php endif; ?></a>
-        <a class="pestana-mensajes <?= $tabCuenta === "mensajes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=mensajes">Mensajes<?php if ($mensajesNoLeidos > 0): ?><span><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
-    </nav>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <?php if ($mensaje !== ""): ?><div class="mensaje-exito"><?= h($mensaje) ?></div><?php endif; ?>
 
@@ -478,7 +451,7 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
                         <label class="selector-tarjeta"><input type="checkbox" name="contenidos_ids[]" value="<?= (int)$item["id"] ?>"> Seleccionar</label>
                         <a class="tarjeta-contenido" href="index.php?id=<?= (int)$item["id"] ?>">
                             <?php if ($item["portada"]): ?><img class="portada-tarjeta" src="uploads/<?= rawurlencode(basename($item["portada"])) ?>" alt="<?= h($item["titulo"]) ?>"><?php else: ?><div class="portada-sin-imagen">Sin imagen</div><?php endif; ?>
-                            <div class="tarjeta-cuerpo"><h2><?= h($item["titulo"]) ?></h2><strong class="precio-producto"><?= number_format((float)$item["precio"],2,",",".") ?></strong><?php if ($esAdmin): ?><span class="tarjeta-pie">Vendedor: <?= h($item["autor"] ?? "Sin vendedor") ?></span><?php endif; ?></div>
+                            <div class="tarjeta-cuerpo"><h2><?= h($item["titulo"]) ?></h2><strong class="precio-producto"><?= number_format((float)$item["precio"],2,",",".") ?></strong><span class="contador-interesados-tarjeta"><?= (int)$item["total_interesados"] ?> interesado(s)</span><?php if ($esAdmin): ?><span class="tarjeta-pie">Vendedor: <?= h($item["autor"] ?? "Sin vendedor") ?></span><?php endif; ?></div>
                         </a>
                         <div class="acciones-tarjeta"><a class="boton boton-secundario" href="mi_cuenta.php?tab=productos&editar=<?= (int)$item["id"] ?>">Editar</a></div>
                     </div><?php endforeach; ?></div>
@@ -488,6 +461,6 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
     <?php endif; ?>
     <?php else: $integrado = true; $_GET["tab"] = $tabActividad; require __DIR__ . "/cuenta_actividad.php"; endif; ?>
 </main>
-<footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
+<?php require __DIR__ . "/includes/footer.php"; ?>
 </body>
 </html>

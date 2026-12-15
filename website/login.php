@@ -64,6 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="login-body">
+<?php $paginaActiva="catalogo"; $tituloCabecera="Iniciar sesión"; $descripcionCabecera="Accede a tu cuenta para gestionar tus publicaciones."; require __DIR__ . "/includes/header.php"; ?>
 <section class="login-container">
     <a class="enlace-volver" href="index.php">← Volver al catálogo</a>
     <h1>Galantis Shop</h1>
@@ -80,6 +81,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </form>
     <p class="texto-alternativo">¿Todavía no tienes cuenta? <a href="registro.php">Regístrate</a>.</p>
 </section>
-<footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span></footer>
+<?php require __DIR__ . "/includes/footer.php"; ?>
 </body>
 </html>

@@ -116,6 +116,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="login-body">
+<?php $paginaActiva="catalogo"; $tituloCabecera="Crear una cuenta"; $descripcionCabecera="Únete a Galantis Shop y publica tus productos."; require __DIR__ . "/includes/header.php"; ?>
 <section class="login-container registro-container">
     <a class="enlace-volver" href="index.php">← Volver al catálogo</a>
     <h1>Crear una cuenta</h1>
@@ -125,19 +126,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
 
         <div class="campo-registro">
-            <label for="usuario">Nombre de usuario <span class="campo-obligatorio">Obligatorio</span></label>
+            <label for="usuario">Nombre de usuario <span class="campo-obligatorio" aria-label="Campo requerido">*</span></label>
             <input id="usuario" name="usuario" type="text" maxlength="50" pattern="[a-z0-9._-]{3,50}" autocomplete="username" required value="<?= h($usuario) ?>" placeholder="Ej. usuario123">
             <small>En minúsculas, sin acentos ni espacios. Se permiten números, punto, guion y guion bajo.</small>
         </div>
 
         <div class="campo-registro">
-            <label for="password">Contraseña <span class="campo-obligatorio">Obligatoria</span></label>
+            <label for="password">Contraseña <span class="campo-obligatorio" aria-label="Campo requerido">*</span></label>
             <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo 8 caracteres">
             <small>Utiliza al menos 8 caracteres.</small>
         </div>
 
         <div class="campo-registro">
-            <label for="telefono">Número de teléfono <span class="campo-obligatorio">Obligatorio</span></label>
+            <label for="telefono">Número de teléfono <span class="campo-obligatorio" aria-label="Campo requerido">*</span></label>
             <input id="telefono" name="telefono" type="tel" maxlength="30" autocomplete="tel" required value="<?= h($telefono) ?>" placeholder="Tu número de contacto">
         </div>
 
@@ -170,6 +171,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </form>
     <p class="texto-alternativo">¿Ya tienes cuenta? <a href="login.php">Inicia sesión</a>.</p>
 </section>
-<footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
+<?php require __DIR__ . "/includes/footer.php"; ?>
 </body>
 </html>

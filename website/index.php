@@ -42,6 +42,8 @@ $hasta = trim($_GET["hasta"] ?? "");
 $precioMin = trim($_GET["precio_min"] ?? "");
 $precioMax = trim($_GET["precio_max"] ?? "");
 $orden = $_GET["orden"] ?? "recientes";
+// Paginación del catálogo: el total se calcula después de aplicar los filtros.
+$paginaSolicitada=max(1,(int)($_GET["pagina"]??1)); $productosPorPagina=20; $totalProductos=0; $totalPaginas=1; $paginaActual=1; $parametrosPaginacion=[];
 $ordenes = [
  "recientes"=>"c.fecha_actualizacion DESC, c.id DESC",
  "antiguos"=>"c.fecha_actualizacion ASC, c.id ASC",
@@ -67,12 +69,19 @@ try {
   if ($hasta!=="") { $where[]="DATE(c.fecha_actualizacion)<=?"; $params[]=$hasta; }
   if ($precioMin!=="" && is_numeric($precioMin)) { $where[]="c.precio>=?"; $params[]=(float)$precioMin; }
   if ($precioMax!=="" && is_numeric($precioMax)) { $where[]="c.precio<=?"; $params[]=(float)$precioMax; }
+  // Contamos los productos filtrados y calculamos los límites de esta página.
+  $sqlConteo="SELECT COUNT(*) FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id".($where ? " WHERE ".implode(" AND ",$where) : "");
+  $stConteo=$conexion->prepare($sqlConteo); $stConteo->execute($params); $totalProductos=(int)$stConteo->fetchColumn();
+  $totalPaginas=max(1,(int)ceil($totalProductos/$productosPorPagina)); $paginaActual=min($paginaSolicitada,$totalPaginas);
+  $desplazamiento=($paginaActual-1)*$productosPorPagina;
   $sql="SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor,
        (SELECT ci.imagen FROM contenido_imagenes ci WHERE ci.contenido_id=c.id ORDER BY ci.id LIMIT 1) AS portada,
        (SELECT COUNT(*) FROM contenido_imagenes ci WHERE ci.contenido_id=c.id) AS total_imagenes
        FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id".
-       ($where ? " WHERE ".implode(" AND ",$where) : "")." ORDER BY ".$ordenes[$orden];
+       ($where ? " WHERE ".implode(" AND ",$where) : "")." ORDER BY ".$ordenes[$orden].
+       " LIMIT ".$productosPorPagina." OFFSET ".$desplazamiento;
   $st=$conexion->prepare($sql); $st->execute($params); $productos=$st->fetchAll(PDO::FETCH_ASSOC);
+  $parametrosPaginacion=$_GET; unset($parametrosPaginacion["pagina"],$parametrosPaginacion["id"]);
  }
 } catch(Throwable $e) { error_log("Error al cargar productos: ".$e->getMessage()); $errorCatalogo=true; }
 
@@ -194,21 +203,7 @@ if ($producto) {
 <title><?= $producto ? h($producto["titulo"]) : "Catálogo de productos" ?> - Galantis Shop</title>
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head><body class="catalogo-body">
-<header class="header"><div class="header-principal">
- <h2><a class="marca" href="index.php"><span class="marca-texto"><span>Galantis Shop</span></span></a></h2>
- <nav class="header-usuario" aria-label="Navegación de usuario">
- <?php if($autenticado): ?>
-  <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(inicialUsuario($_SESSION["usuario"]))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?= $esAdmin?"Administrador":"Miembro" ?></small></span></span></span>
-  <a class="boton boton-cabecera boton-cuenta-actividad" href="mi_cuenta.php">Mi cuenta<?php if($actividadesNoLeidas>0): ?><span class="contador-notificaciones" aria-label="<?= $actividadesNoLeidas ?> actividades sin leer"><?= $actividadesNoLeidas>99?"99+":$actividadesNoLeidas ?></span><?php endif; ?></a>
-  <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
- <?php else: ?>
-  <a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a>
-  <a class="boton boton-cabecera" href="registro.php">Registrarse</a>
- <?php endif; ?>
- </nav></div>
- <?php if(!$producto): ?><span class="etiqueta">Marketplace</span><h1 class="catalogo-titulo">Explorar productos</h1>
- <p class="catalogo-descripcion">Encuentra productos publicados por nuestra comunidad.</p><?php endif; ?>
-</header>
+<?php $paginaActiva="catalogo"; $tituloCabecera=$producto?"":"Explorar productos"; $descripcionCabecera=$producto?"":"Encuentra productos publicados por nuestra comunidad."; require __DIR__ . "/includes/header.php"; ?>
 <main class="pagina">
 <?php if($errorCatalogo): ?>
  <section class="estado-vacio"><h2>No se pudo cargar el catálogo</h2><p>Comprueba que hayas aplicado la migración de la base de datos y vuelve a intentarlo.</p></section>
@@ -283,6 +278,7 @@ if ($producto) {
  </section>
 <?php elseif(!$errorCatalogo && !$producto): ?>
  <div class="catalogo-herramientas">
+  <div class="acciones-catalogo-principales"><a class="boton boton-publicar" href="<?= $autenticado ? 'mi_cuenta.php?tab=productos&crear=1' : 'login.php?return='.rawurlencode('mi_cuenta.php?tab=productos&crear=1') ?>">＋ Publicar un producto</a><span>¿Tienes algo que ofrecer? Publícalo en Galantis Shop.</span></div>
   <details class="busqueda-lateral">
    <summary aria-label="Abrir opciones de búsqueda y filtros">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
@@ -316,8 +312,24 @@ if ($producto) {
     <div class="tarjeta-cuerpo tarjeta-producto"><h2><?=h($item["titulo"])?></h2><strong class="precio-producto"><?=number_format((float)$item["precio"],2,",",".")?></strong></div>
    </a></div>
   <?php endforeach; ?></div>
+  <?php
+  // Los filtros actuales se conservan al avanzar, retroceder o saltar de página.
+  $urlPagina=function($numero) use ($parametrosPaginacion){$params=$parametrosPaginacion;$params["pagina"]=$numero;return "index.php?".http_build_query($params);};
+  ?>
+  <nav class="paginacion-catalogo" aria-label="Páginas del catálogo">
+   <span class="paginacion-resumen">Página <?=$paginaActual?> de <?=$totalPaginas?> · <?=$totalProductos?> productos</span>
+   <div class="paginacion-controles">
+    <a class="boton-pagina <?=$paginaActual===1?"deshabilitado":""?>" href="<?=$urlPagina(1)?>" <?=$paginaActual===1?'aria-disabled="true" tabindex="-1"':''?>>Inicio</a>
+    <a class="boton-pagina <?=$paginaActual===1?"deshabilitado":""?>" href="<?=$urlPagina(max(1,$paginaActual-1))?>" <?=$paginaActual===1?'aria-disabled="true" tabindex="-1"':''?>>Anterior</a>
+    <form method="get" class="saltar-pagina"><?php foreach($parametrosPaginacion as $clave=>$valor):if(is_scalar($valor)):?><input type="hidden" name="<?=h($clave)?>" value="<?=h($valor)?>"><?php endif;endforeach;?>
+     <label for="ir-pagina">Ir a</label><input id="ir-pagina" type="number" name="pagina" min="1" max="<?=$totalPaginas?>" value="<?=$paginaActual?>" required><button class="boton-pagina" type="submit">Ir</button>
+    </form>
+    <a class="boton-pagina <?=$paginaActual===$totalPaginas?"deshabilitado":""?>" href="<?=$urlPagina(min($totalPaginas,$paginaActual+1))?>" <?=$paginaActual===$totalPaginas?'aria-disabled="true" tabindex="-1"':''?>>Siguiente</a>
+    <a class="boton-pagina <?=$paginaActual===$totalPaginas?"deshabilitado":""?>" href="<?=$urlPagina($totalPaginas)?>" <?=$paginaActual===$totalPaginas?'aria-disabled="true" tabindex="-1"':''?>>Final</a>
+   </div>
+  </nav>
  <?php endif; ?>
 <?php endif; ?>
 </main>
-<footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
+<?php require __DIR__ . "/includes/footer.php"; ?>
 </body></html>

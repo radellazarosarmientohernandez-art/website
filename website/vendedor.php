@@ -36,21 +36,7 @@ $esPropio = $autenticado && $vendedor && (int)$_SESSION["usuario_id"] === (int)$
 <title><?= $vendedor ? "Vendedor: ".h($vendedor["usuario"]) : "Vendedor no encontrado" ?> - Galantis Shop</title>
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head><body class="catalogo-body">
-<header class="header"><div class="header-principal">
-<h2><a class="marca" href="index.php"><span class="marca-texto"><span>Galantis Shop</span></span></a></h2>
-<nav class="header-usuario">
-<?php if($autenticado): ?>
-<a class="boton boton-cabecera boton-cabecera-secundario" href="mi_cuenta.php">Mi cuenta</a>
-<a class="logout" href="cerrar_sesion.php">Cerrar sesión</a>
-<?php else: ?>
-<a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a>
-<a class="boton boton-cabecera" href="registro.php">Registrarse</a>
-<?php endif; ?>
-</nav></div>
-<span class="etiqueta">Comunidad Galantis</span>
-<h1 class="catalogo-titulo">Información del vendedor</h1>
-<p class="catalogo-descripcion">Conoce al vendedor y explora sus productos publicados.</p>
-</header>
+<?php $paginaActiva="catalogo"; $tituloCabecera="Información del vendedor"; $descripcionCabecera="Conoce al vendedor y explora sus productos publicados."; require __DIR__ . "/includes/header.php"; ?>
 <main class="pagina">
 <?php if(!$vendedor): ?>
 <section class="estado-vacio"><h2>Vendedor no encontrado</h2><p>La información de este vendedor no está disponible.</p><a class="boton" href="index.php">Volver al catálogo</a></section>
@@ -80,5 +66,5 @@ $esPropio = $autenticado && $vendedor && (int)$_SESSION["usuario_id"] === (int)$
 <?php endforeach; ?></div><?php endif; ?>
 <?php endif; ?>
 </main>
-<footer class="site-footer"><span>&copy; <?=date("Y")?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
+<?php require __DIR__ . "/includes/footer.php"; ?>
 </body></html>
