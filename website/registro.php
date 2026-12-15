@@ -29,6 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $usuario = strtolower(trim($_POST["usuario"] ?? ""));
     $password = $_POST["password"] ?? "";
+    $confirmarPassword = $_POST["confirmar_password"] ?? "";
     $telefono = trim($_POST["telefono"] ?? "");
     $nombre = trim($_POST["nombre_completo"] ?? "");
     $correo = trim($_POST["correo"] ?? "");
@@ -36,8 +37,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (!preg_match('/^[a-z0-9._-]{3,50}$/D', $usuario)) {
         $error = "El usuario debe tener entre 3 y 50 caracteres: solo letras minúsculas sin acentos, números, punto, guion o guion bajo.";
-    } elseif (strlen($password) < 8) {
-        $error = "La contraseña debe tener al menos 8 caracteres.";
+    } elseif ($password !== $confirmarPassword) {
+        $error = "Las contraseñas no coinciden.";
     } elseif ($telefono === "" || !preg_match('/^[0-9+(). \-]{7,30}$/D', $telefono)) {
         $error = "Introduce un número de teléfono válido.";
     } elseif ($correo !== "" && !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
@@ -84,7 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     );
                     $insertar->execute([
                         $usuario,
-                        password_hash($password, PASSWORD_DEFAULT),
+                        password_hash(base64_encode(hash("sha384", $password, true)), PASSWORD_DEFAULT),
                         $telefono,
                         $nombre !== "" ? $nombre : null,
                         $foto,
@@ -132,8 +133,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <div class="campo-registro">
             <label for="password">Contraseña <span class="campo-obligatorio" aria-label="Campo requerido">*</span></label>
-            <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo 8 caracteres">
-            <small>Utiliza al menos 8 caracteres.</small>
+            <input id="password" name="password" type="password" autocomplete="new-password" required placeholder="Escribe tu contraseña">
+        </div>
+
+        <div class="campo-registro">
+            <label for="confirmar_password">Confirmar contraseña <span class="campo-obligatorio" aria-label="Campo requerido">*</span></label>
+            <input id="confirmar_password" name="confirmar_password" type="password" autocomplete="new-password" required placeholder="Repite tu contraseña">
         </div>
 
         <div class="campo-registro">
