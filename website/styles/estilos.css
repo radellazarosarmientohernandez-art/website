@@ -1659,3 +1659,15 @@ select,
     font-size:12px;
     font-weight:600;
 }
+
+
+/* Selección múltiple para administrar productos, comentarios, mensajes y usuarios */
+.form-seleccion-multiple { width: 100%; }
+.acciones-seleccion { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:0 0 18px; padding:12px 14px; border:1px solid var(--borde, #dce3e8); border-radius:12px; background:rgba(255,255,255,.88); }
+.acciones-seleccion label, .selector-tarjeta, .selector-elemento { display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:.92rem; font-weight:500; }
+.selector-tarjeta { margin:0 0 10px; padding:7px 10px; }
+.selector-elemento { margin:0 0 8px; }
+.acciones-seleccion input[type="checkbox"], .selector-tarjeta input[type="checkbox"], .selector-elemento input[type="checkbox"], .tabla-usuarios input[type="checkbox"] { width:17px; height:17px; accent-color:#176b75; cursor:pointer; }
+.form-seleccion-multiple .acciones-tarjeta { justify-content:flex-start; }
+.form-seleccion-multiple .contenedor-tarjeta, .form-seleccion-multiple .comentario, .form-seleccion-multiple .notificacion-item { position:relative; }
+@media (max-width:600px) { .acciones-seleccion { align-items:stretch; } .acciones-seleccion .boton { width:100%; } }

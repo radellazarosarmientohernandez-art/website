@@ -90,7 +90,12 @@ if ($producto && $_SERVER["REQUEST_METHOD"] === "POST") {
         exit("Formulario caducado. Recarga la página e inténtalo de nuevo.");
     }
     $accion = $_POST["accion"] ?? "";
-    if ($accion === "eliminar_comentario") {
+    if ($accion === "eliminar_comentarios") {
+        if (!$esAdmin) { http_response_code(403); exit("No tienes permiso para eliminar comentarios."); }
+        $ids = array_values(array_unique(array_filter(array_map("intval", $_POST["comentarios_ids"] ?? []), fn($v) => $v > 0)));
+        if ($ids) { $marks = implode(",", array_fill(0, count($ids), "?")); $st = $conexion->prepare("DELETE FROM comentarios WHERE id IN ($marks) AND producto_id = ?"); $st->execute(array_merge($ids, [(int)$producto["id"]])); }
+        header("Location: index.php?id=".(int)$producto["id"]."#comentarios"); exit;
+    } elseif ($accion === "eliminar_comentario") {
         if (!$esAdmin) {
             http_response_code(403);
             exit("No tienes permiso para eliminar comentarios.");
@@ -272,9 +277,9 @@ if ($producto) {
    <button class="boton" type="submit">Publicar comentario</button>
   </form>
   <?php if(!$comentarios): ?><p class="comentarios-vacios">Todavía no hay comentarios. Sé el primero en comentar.</p>
-  <?php else: ?><div class="lista-comentarios"><?php foreach($comentarios as $comentario): ?>
-   <article class="comentario"><div class="comentario-meta"><strong><?=h($comentario["nombre"] ?: "Anónimo")?></strong><time><?=h($comentario["fecha"])?></time></div><p><?=nl2br(h($comentario["comentario"]))?></p><?php if($esAdmin): ?><form method="post" class="acciones-comentario" onsubmit="return confirm('¿Eliminar este comentario? Esta acción no se puede deshacer.');"><input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="eliminar_comentario"><input type="hidden" name="comentario_id" value="<?=(int)$comentario["id"]?>"><button class="boton boton-peligro" type="submit">Eliminar comentario</button></form><?php endif; ?></article>
-  <?php endforeach; ?></div><?php endif; ?>
+  <?php else: ?><?php if($esAdmin): ?><form method="post" class="form-seleccion-multiple" onsubmit="return confirm('¿Eliminar los comentarios seleccionados? Esta acción no se puede deshacer.');"><input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="eliminar_comentarios"><div class="acciones-seleccion"><label><input type="checkbox" id="seleccionar-todos-comentarios"> Seleccionar todos</label><button class="boton boton-peligro" type="submit">Eliminar seleccionados</button></div><?php endif; ?>
+   <div class="lista-comentarios"><?php foreach($comentarios as $comentario): ?><article class="comentario"><?php if($esAdmin): ?><label class="selector-elemento"><input type="checkbox" name="comentarios_ids[]" value="<?=(int)$comentario["id"]?>"> Seleccionar</label><?php endif; ?><div class="comentario-meta"><strong><?=h($comentario["nombre"] ?: "Anónimo")?></strong><time><?=h($comentario["fecha"])?></time></div><p><?=nl2br(h($comentario["comentario"]))?></p></article><?php endforeach; ?></div>
+   <?php if($esAdmin): ?></form><script>document.getElementById("seleccionar-todos-comentarios")?.addEventListener("change",function(){document.querySelectorAll('input[name="comentarios_ids[]"]').forEach(c=>c.checked=this.checked);});</script><?php endif; ?><?php endif; ?>
  </section>
 <?php elseif(!$errorCatalogo && !$producto): ?>
  <div class="catalogo-herramientas">

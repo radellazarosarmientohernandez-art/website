@@ -186,6 +186,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
+    if ($accion === "eliminar_contenidos") {
+        $ids = array_values(array_unique(array_filter(array_map("intval", $_POST["contenidos_ids"] ?? []), fn($v) => $v > 0)));
+        if (!$ids) $error = "Selecciona al menos un producto para eliminar.";
+        else {
+            $marks = implode(",", array_fill(0, count($ids), "?"));
+            $q = $conexion->prepare("SELECT id FROM contenido WHERE id IN ($marks)"); $q->execute($ids);
+            $found = array_map("intval", $q->fetchAll(PDO::FETCH_COLUMN));
+            foreach ($found as $pid) if (!buscarContenido($conexion, $pid, $esAdmin, $usuarioId)) { http_response_code(403); exit("La selección contiene productos que no puedes eliminar."); }
+            if (count($found) !== count($ids)) { http_response_code(403); exit("La selección contiene productos que no puedes eliminar."); }
+            $q = $conexion->prepare("SELECT imagen FROM contenido_imagenes WHERE contenido_id IN ($marks)"); $q->execute($ids); $archivos = $q->fetchAll(PDO::FETCH_COLUMN);
+            try {
+                $conexion->beginTransaction();
+                $q = $conexion->prepare("DELETE FROM contenido WHERE id IN ($marks)"); $q->execute($ids); $conexion->commit();
+                borrarImagenesNoReferenciadas($conexion, $archivos);
+                header("Location: mi_cuenta.php?tab=productos&eliminados=" . count($ids)); exit;
+            } catch (Throwable $e) {
+                if ($conexion->inTransaction()) $conexion->rollBack();
+                error_log("Error al eliminar productos seleccionados: " . $e->getMessage());
+                $error = "No se pudieron eliminar los productos seleccionados.";
+            }
+        }
+    }
     if ($accion === "eliminar_contenido") {
         $idBorrar = filter_var($_POST["contenido_id"] ?? null, FILTER_VALIDATE_INT);
         $registro = $idBorrar ? buscarContenido($conexion, $idBorrar, $esAdmin, $usuarioId) : false;
@@ -448,25 +470,20 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
         <?php if (!$contenidos): ?>
             <section class="estado-vacio"><div class="vacio-icono" aria-hidden="true">＋</div><h2><?= $esAdmin ? "Todavía no hay productos" : "Todavía no has publicado contenidos" ?></h2><p>Cuando publiques tu primer producto, aparecerá aquí para que puedas editarlo o eliminarlo.</p></section>
         <?php else: ?>
-            <div class="rejilla-contenidos">
-                <?php foreach ($contenidos as $item): ?>
+            <form method="POST" class="form-seleccion-multiple" onsubmit="return confirm('¿Eliminar los productos seleccionados y sus imágenes? Esta acción no se puede deshacer.');">
+                <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>"><input type="hidden" name="accion" value="eliminar_contenidos">
+                <div class="acciones-seleccion"><label><input type="checkbox" id="seleccionar-todos-productos"> Seleccionar todos</label><button class="boton boton-peligro" type="submit">Eliminar seleccionados</button></div>
+                <div class="rejilla-contenidos"><?php foreach ($contenidos as $item): ?>
                     <div class="contenedor-tarjeta">
+                        <label class="selector-tarjeta"><input type="checkbox" name="contenidos_ids[]" value="<?= (int)$item["id"] ?>"> Seleccionar</label>
                         <a class="tarjeta-contenido" href="index.php?id=<?= (int)$item["id"] ?>">
                             <?php if ($item["portada"]): ?><img class="portada-tarjeta" src="uploads/<?= rawurlencode(basename($item["portada"])) ?>" alt="<?= h($item["titulo"]) ?>"><?php else: ?><div class="portada-sin-imagen">Sin imagen</div><?php endif; ?>
                             <div class="tarjeta-cuerpo"><h2><?= h($item["titulo"]) ?></h2><strong class="precio-producto"><?= number_format((float)$item["precio"],2,",",".") ?></strong><?php if ($esAdmin): ?><span class="tarjeta-pie">Vendedor: <?= h($item["autor"] ?? "Sin vendedor") ?></span><?php endif; ?></div>
                         </a>
-                        <div class="acciones-tarjeta">
-                            <a class="boton boton-secundario" href="mi_cuenta.php?tab=productos&editar=<?= (int)$item["id"] ?>">Editar</a>
-                            <form method="POST" onsubmit="return confirm('¿Eliminar este contenido y sus imágenes? Esta acción no se puede deshacer.');">
-                                <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
-                                <input type="hidden" name="accion" value="eliminar_contenido">
-                                <input type="hidden" name="contenido_id" value="<?= (int)$item["id"] ?>">
-                                <button class="boton boton-peligro" type="submit">Eliminar</button>
-                            </form>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
+                        <div class="acciones-tarjeta"><a class="boton boton-secundario" href="mi_cuenta.php?tab=productos&editar=<?= (int)$item["id"] ?>">Editar</a></div>
+                    </div><?php endforeach; ?></div>
+            </form>
+            <script>document.getElementById("seleccionar-todos-productos")?.addEventListener("change",function(){document.querySelectorAll('input[name="contenidos_ids[]"]').forEach(c=>c.checked=this.checked);});</script>
         <?php endif; ?>
     <?php endif; ?>
     <?php else: $integrado = true; $_GET["tab"] = $tabActividad; require __DIR__ . "/cuenta_actividad.php"; endif; ?>
