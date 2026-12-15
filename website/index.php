@@ -1,6 +1,12 @@
 <?php
-// Sincronización del sitio: activar un nuevo despliegue sin cambiar su funcionamiento.
+// El catálogo autenticado contiene datos privados de sesión: evita servir una copia
+// almacenada en caché y mantiene la respuesta siempre actualizada.
 session_start();
+if (isset($_SESSION["usuario_id"], $_SESSION["usuario"])) {
+    header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0");
+    header("Pragma: no-cache");
+    header("Expires: 0");
+}
 require_once "conexion.php";
 function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
 function inicialUsuario($usuario) {
@@ -11,28 +17,7 @@ function inicialUsuario($usuario) {
 }
 $autenticado = isset($_SESSION["usuario_id"], $_SESSION["usuario"]);
 $esAdmin = $autenticado && (($_SESSION["rol"] ?? "") === "admin");
-$mensajesNoLeidos = 0;
-$notificacionesNoLeidas = 0;
-$actividadesNoLeidas = 0;
-if ($autenticado) {
-    try {
-        $qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id = ? AND leido = 0");
-        $qNoLeidos->execute([(int)$_SESSION["usuario_id"]]);
-        $mensajesNoLeidos = (int)$qNoLeidos->fetchColumn();
-    } catch (Throwable $e) {
-        // El contador no debe impedir que el catálogo se muestre.
-        error_log("No se pudo consultar el contador de mensajes: " . $e->getMessage());
-    }
-    try {
-        $qAvisos = $conexion->prepare("SELECT COUNT(*) FROM mensajes_visitantes WHERE vendedor_id = ? AND leido = 0 AND contacto IS NOT NULL AND TRIM(contacto) <> ''");
-        $qAvisos->execute([(int)$_SESSION["usuario_id"]]);
-        $notificacionesNoLeidas = (int)$qAvisos->fetchColumn();
-    } catch (Throwable $e) {
-        // La tabla puede no estar disponible hasta aplicar la migración.
-        error_log("No se pudo consultar el contador de notificaciones: " . $e->getMessage());
-    }
-    $actividadesNoLeidas = $mensajesNoLeidos + $notificacionesNoLeidas;
-}
+// Los contadores se consultan una sola vez en includes/header.php.
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 $producto = null; $imagenes = []; $productos = []; $errorCatalogo = false;
 $q = trim($_GET["q"] ?? "");
@@ -74,13 +59,35 @@ try {
   $stConteo=$conexion->prepare($sqlConteo); $stConteo->execute($params); $totalProductos=(int)$stConteo->fetchColumn();
   $totalPaginas=max(1,(int)ceil($totalProductos/$productosPorPagina)); $paginaActual=min($paginaSolicitada,$totalPaginas);
   $desplazamiento=($paginaActual-1)*$productosPorPagina;
-  $sql="SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor,
-       (SELECT ci.imagen FROM contenido_imagenes ci WHERE ci.contenido_id=c.id ORDER BY ci.id LIMIT 1) AS portada,
-       (SELECT COUNT(*) FROM contenido_imagenes ci WHERE ci.contenido_id=c.id) AS total_imagenes
+  // La consulta principal no depende de la tabla de imágenes. Así, un problema
+  // con las imágenes nunca impide que el catálogo muestre los productos.
+  $sql="SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor
        FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id".
        ($where ? " WHERE ".implode(" AND ",$where) : "")." ORDER BY ".$ordenes[$orden].
        " LIMIT ".$productosPorPagina." OFFSET ".$desplazamiento;
   $st=$conexion->prepare($sql); $st->execute($params); $productos=$st->fetchAll(PDO::FETCH_ASSOC);
+  foreach ($productos as &$item) { $item["portada"] = null; }
+  unset($item);
+  if ($productos) {
+   try {
+    $ids=array_map("intval",array_column($productos,"id"));
+    $marcadores=implode(",",array_fill(0,count($ids),"?"));
+    $stImagenes=$conexion->prepare("SELECT contenido_id, imagen FROM contenido_imagenes WHERE contenido_id IN ($marcadores) ORDER BY id");
+    $stImagenes->execute($ids);
+    $portadas=[];
+    while ($filaImagen=$stImagenes->fetch(PDO::FETCH_ASSOC)) {
+     $clave=(int)$filaImagen["contenido_id"];
+     if (!array_key_exists($clave,$portadas)) $portadas[$clave]=$filaImagen["imagen"];
+    }
+    foreach ($productos as &$item) {
+     $item["portada"]=$portadas[(int)$item["id"]]??null;
+    }
+    unset($item);
+   } catch (Throwable $eImagenes) {
+    // Las tarjetas se muestran incluso si la tabla de imágenes falla.
+    error_log("No se pudieron cargar las imágenes del catálogo: ".$eImagenes->getMessage());
+   }
+  }
   $parametrosPaginacion=$_GET; unset($parametrosPaginacion["pagina"],$parametrosPaginacion["id"]);
  }
 } catch(Throwable $e) { error_log("Error al cargar productos: ".$e->getMessage()); $errorCatalogo=true; }
