@@ -1,5 +1,9 @@
 name: Deploy to InfinityFree
 
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -36,3 +40,4 @@ jobs:
             **/.git*/**
             **/node_modules/**
             **/private/smtp_config.php
+            **/private/openai_config.php
