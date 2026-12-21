@@ -1,0 +1,70 @@
+<?php
+session_start();
+require_once "conexion.php";
+function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
+function inicialUsuario($usuario) {
+    $usuario = (string)$usuario;
+    if ($usuario === "") return "?";
+    $inicial = function_exists("mb_substr") ? mb_substr($usuario, 0, 1, "UTF-8") : substr($usuario, 0, 1);
+    return function_exists("mb_strtoupper") ? mb_strtoupper($inicial, "UTF-8") : strtoupper($inicial);
+}
+$vendedorId = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+if (!$vendedorId) { http_response_code(404); }
+$vendedor = null;
+$productos = [];
+if ($vendedorId) {
+    $q = $conexion->prepare("SELECT id, usuario, nombre_completo, telefono, foto_perfil FROM usuarios WHERE id=? LIMIT 1");
+    $q->execute([$vendedorId]);
+    $vendedor = $q->fetch(PDO::FETCH_ASSOC);
+    if ($vendedor) {
+        $q = $conexion->prepare(
+            "SELECT c.id,c.titulo,c.precio,
+                    (SELECT ci.imagen FROM contenido_imagenes ci WHERE ci.contenido_id=c.id ORDER BY ci.id LIMIT 1) AS portada
+             FROM contenido c WHERE c.usuario_id=? ORDER BY c.fecha_actualizacion DESC,c.id DESC"
+        );
+        $q->execute([$vendedorId]);
+        $productos = $q->fetchAll(PDO::FETCH_ASSOC);
+    } else { http_response_code(404); }
+}
+$autenticado = isset($_SESSION["usuario_id"]);
+$esPropio = $autenticado && $vendedor && (int)$_SESSION["usuario_id"] === (int)$vendedor["id"];
+
+?>
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= $vendedor ? "Vendedor: ".h($vendedor["usuario"]) : "Vendedor no encontrado" ?> - VentasHLG</title>
+<link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
+</head><body class="catalogo-body">
+<?php $paginaActiva="catalogo"; $tituloCabecera="Información del vendedor"; $descripcionCabecera="Conoce al vendedor y explora sus productos publicados."; require __DIR__ . "/includes/header.php"; ?>
+<main class="pagina">
+<?php if(!$vendedor): ?>
+<section class="estado-vacio"><h2>Vendedor no encontrado</h2><p>La información de este vendedor no está disponible.</p><a class="boton" href="index.php">Volver al catálogo</a></section>
+<?php else: ?>
+<nav class="migas"><a href="index.php">Todos los productos</a><span>/</span>Información del vendedor</nav>
+<section class="panel-formulario vendedor-panel">
+<?php if(!empty($vendedor["foto_perfil"])): ?>
+<img class="vendedor-foto" src="uploads/perfiles/<?=rawurlencode(basename($vendedor["foto_perfil"]))?>" alt="Foto de <?=h($vendedor["usuario"])?>">
+<?php else: ?><div class="vendedor-foto vendedor-foto-vacia"><?=h(inicialUsuario($vendedor["usuario"]))?></div><?php endif; ?>
+<div class="vendedor-datos">
+<span class="etiqueta">Perfil del vendedor</span>
+<h1><?=h($vendedor["nombre_completo"] ?: $vendedor["usuario"])?></h1>
+<p>@<?=h($vendedor["usuario"])?></p>
+<?php if(!empty($vendedor["telefono"])): ?><a class="vendedor-telefono" href="tel:<?=h(preg_replace('/[^0-9+]/','',$vendedor["telefono"]))?>">Teléfono: <?=h($vendedor["telefono"])?></a><?php endif; ?>
+<?php if($autenticado && !$esPropio): ?><a class="boton boton-enviar-mensaje" href="mi_cuenta.php?tab=mensajes&amp;para=<?=rawurlencode($vendedor["usuario"])?>">Enviar mensaje</a><?php elseif(!$autenticado): ?><a class="boton boton-secundario" href="login.php?return=<?=rawurlencode("vendedor.php?id=".(int)$vendedor["id"])?>">Inicia sesión para contactar</a><?php endif; ?>
+
+</div>
+</section>
+<h2 class="vendedor-productos-titulo">Productos de este vendedor</h2>
+<?php if(!$productos): ?><section class="estado-vacio"><p>Este vendedor todavía no tiene productos publicados.</p></section>
+<?php else: ?><div class="rejilla-contenidos"><?php foreach($productos as $item): ?>
+<div class="contenedor-tarjeta"><a class="tarjeta-contenido" href="index.php?id=<?=(int)$item["id"]?>">
+<?php if($item["portada"]): ?><img class="portada-tarjeta" src="uploads/<?=rawurlencode(basename($item["portada"]))?>" alt="<?=h($item["titulo"])?>">
+<?php else: ?><div class="portada-sin-imagen">Sin imagen</div><?php endif; ?>
+<div class="tarjeta-cuerpo tarjeta-producto"><h2><?=h($item["titulo"])?></h2><strong class="precio-producto"><?=number_format((float)$item["precio"],2,",",".")?></strong></div>
+</a></div>
+<?php endforeach; ?></div><?php endif; ?>
+<?php endif; ?>
+</main>
+<?php require __DIR__ . "/includes/footer.php"; ?>
+</body></html>
