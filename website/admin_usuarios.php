@@ -1,5 +1,5 @@
 <?php
-session_start(); require_once "conexion.php";
+session_start(); require_once "conexion.php"; require_once __DIR__ . "/includes/notificaciones_correo.php";
 if (!isset($_SESSION["usuario_id"]) || ($_SESSION["rol"] ?? "") !== "admin") { http_response_code(403); exit("Acceso restringido."); }
 function h($v){return htmlspecialchars((string)$v,ENT_QUOTES,"UTF-8");}
 function inicialUsuario($usuario) {
@@ -28,7 +28,19 @@ if ($_SERVER["REQUEST_METHOD"]==="POST") {
   if(count($seleccion)!==count($ids)||count(array_filter($seleccion,fn($u)=>$u["rol"]==="admin"))>0)$error="Solo se pueden eliminar cuentas de miembros. Las cuentas administrativas están protegidas.";
   else{
    $q=$conexion->prepare("SELECT ci.imagen FROM contenido_imagenes ci INNER JOIN contenido c ON c.id=ci.contenido_id WHERE c.usuario_id IN ($marks)");$q->execute($ids);$archivos=$q->fetchAll(PDO::FETCH_COLUMN);$fotos=array_filter(array_column($seleccion,"foto_perfil"));
+   $q=$conexion->prepare("SELECT u.usuario,u.nombre_completo,u.correo,u.telefono,c.id AS producto_id,c.titulo,c.precio FROM usuarios u LEFT JOIN contenido c ON c.usuario_id=u.id WHERE u.id IN ($marks) ORDER BY u.usuario,c.id");$q->execute($ids);$resumenEliminacion=$q->fetchAll(PDO::FETCH_ASSOC);
    try{$conexion->beginTransaction();$q=$conexion->prepare("DELETE FROM contenido WHERE usuario_id IN ($marks)");$q->execute($ids);$q=$conexion->prepare("DELETE FROM usuarios WHERE id IN ($marks) AND rol='miembro'");$q->execute($ids);if($q->rowCount()!==count($ids))throw new RuntimeException("La selección cambió durante la eliminación.");$conexion->commit();
+    $lineasUsuarios=[];$productosEliminados=[];
+    foreach($resumenEliminacion as $fila){
+     if(!in_array($fila["usuario"],$lineasUsuarios,true))$lineasUsuarios[]=$fila["usuario"];
+     if(!empty($fila["producto_id"]))$productosEliminados[]=$fila["titulo"]." (".$fila["usuario"].", precio: ".number_format((float)$fila["precio"],2,".","").")";
+    }
+    notificarAdministrador("Cuenta(s) de usuario eliminada(s)",[
+     "Usuarios eliminados"=>implode(", ",$lineasUsuarios),
+     "Cantidad de cuentas"=>count($ids),
+     "Productos eliminados"=> $productosEliminados ? implode("\\n",$productosEliminados) : "Sin productos publicados",
+     "Fecha"=>date("Y-m-d H:i:s")
+    ]);
     foreach(array_unique($archivos) as $f){$q=$conexion->prepare("SELECT COUNT(*) FROM contenido_imagenes WHERE imagen=?");$q->execute([$f]);if((int)$q->fetchColumn()===0){$ruta=__DIR__."/uploads/".basename($f);if(is_file($ruta))unlink($ruta);}}
     foreach($fotos as $f){$ruta=__DIR__."/uploads/perfiles/".basename($f);if(is_file($ruta))unlink($ruta);}
     $mensaje=count($ids)." usuario(s) y sus productos se eliminaron correctamente.";
