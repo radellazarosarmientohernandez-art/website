@@ -41,7 +41,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $tipoEstado = "error";
         } else {
             $asuntoCodificado = function_exists("mb_encode_mimeheader")
-                ? mb_encode_mimeheader($asunto, "UTF-8", "B", "\\r\\n")
+                ? mb_encode_mimeheader($asunto, "UTF-8", "B", "\r\n")
                 : $asunto;
             $cabeceras = [];
             $cabeceras[] = "MIME-Version: 1.0";
@@ -51,7 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $cabeceras[] = "X-Mailer: PHP/" . phpversion();
 
             try {
-                $enviado = mail($destinatario, $asuntoCodificado, $mensaje, implode("\\r\\n", $cabeceras));
+                $enviado = mail($destinatario, $asuntoCodificado, $mensaje, implode("\r\n", $cabeceras));
                 $_SESSION["ultimo_envio_correo_test"] = time();
                 if ($enviado) {
                     $mensajeEstado = "PHP aceptó la solicitud de envío. Esto no garantiza que InfinityFree haya entregado el correo; comprueba la bandeja de entrada y la carpeta de spam.";
