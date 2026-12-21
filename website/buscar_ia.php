@@ -39,7 +39,7 @@ if (count($historial) >= 8) {
 $historial[] = $ahora;
 $_SESSION['busquedas_ia_timestamps'] = $historial;
 
-$configPath = __DIR__ . '/private/gemini_config.php';
+$configPath = __DIR__ . '/private/groq_config.php';
 if (!is_file($configPath)) {
     $_SESSION['busqueda_ia_mensaje'] = 'La búsqueda inteligente todavía no está configurada. Puedes utilizar la búsqueda tradicional.';
     volverCatalogo(['q' => $consulta, 'ia_fallback' => 1]);
@@ -47,14 +47,14 @@ if (!is_file($configPath)) {
 
 try {
     $config = require $configPath;
-    if (!is_array($config)) throw new RuntimeException('Configuración de Gemini no válida.');
-    require_once __DIR__ . '/includes/gemini_busqueda.php';
+    if (!is_array($config)) throw new RuntimeException('Configuración de Groq no válida.');
+    require_once __DIR__ . '/includes/groq_busqueda.php';
     $filtros = interpretarBusquedaConIA($consulta, $config);
-    $_SESSION['busqueda_ia_mensaje'] = 'Búsqueda interpretada con Gemini. Puedes ajustar los filtros desde «Buscar y filtrar».';
+    $_SESSION['busqueda_ia_mensaje'] = 'Búsqueda interpretada con Groq. Puedes ajustar los filtros desde «Buscar y filtrar».';
     volverCatalogo(array_filter($filtros, static fn($v) => $v !== ''));
 } catch (Throwable $e) {
-    error_log('Búsqueda Gemini: ' . $e->getMessage());
-    $mensajeFallback = 'No se pudo utilizar Gemini; se aplicó la búsqueda tradicional con tus palabras.';
+    error_log('Búsqueda Groq: ' . $e->getMessage());
+    $mensajeFallback = 'No se pudo utilizar Groq; se aplicó la búsqueda tradicional con tus palabras.';
     if (($_SESSION['rol'] ?? '') === 'admin') {
         $detalle = trim((string)$e->getMessage());
         if ($detalle !== '') $mensajeFallback .= ' Detalle técnico: ' . $detalle;
