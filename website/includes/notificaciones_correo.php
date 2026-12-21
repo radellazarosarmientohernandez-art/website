@@ -18,13 +18,13 @@ function notificarAdministrador($asunto, array $detalles) {
         require_once __DIR__ . "/PHPMailer/src/PHPMailer.php";
         require_once __DIR__ . "/PHPMailer/src/SMTP.php";
 
-        $correo = new \\PHPMailer\\PHPMailer\\PHPMailer(true);
+        $correo = new \PHPMailer\PHPMailer\PHPMailer(true);
         $correo->isSMTP();
         $correo->Host = "smtp.gmail.com";
         $correo->SMTPAuth = true;
         $correo->Username = $smtpConfig["username"];
         $correo->Password = $smtpConfig["password"];
-        $correo->SMTPSecure = \\PHPMailer\\PHPMailer\\PHPMailer::ENCRYPTION_STARTTLS;
+        $correo->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
         $correo->Port = 587;
         $correo->CharSet = "UTF-8";
         $correo->setFrom($smtpConfig["username"], "Galantis Shop");
