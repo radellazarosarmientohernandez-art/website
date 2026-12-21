@@ -160,13 +160,13 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 </section>
 <?php endif; ?>
 <?php elseif($tab==="personas_interesadas"): ?>
-<?php if(!empty($errorIntereses)): ?><div class="error"><?=h($errorNotificaciones)?></div><?php else: ?>
+<?php if(!empty($errorIntereses)): ?><div class="error"><?=h($errorIntereses)?></div><?php else: ?>
 <section class="panel-formulario panel-notificaciones"><h2>Personas interesadas en tus productos</h2><p class="ayuda-formulario">Esta información solo está disponible para ti como vendedor de los productos.</p>
 <?php if(!$intereses): ?><p class="ayuda-formulario">Todavía no hay personas interesadas en tus productos.</p><?php else: ?><div class="lista-notificaciones"><?php foreach($intereses as $i): ?><article class="notificacion-item"><div class="notificacion-meta"><strong><a href="vendedor.php?id=<?=(int)$i["usuario_id"]?>" title="Ver información de contacto de <?=h($i["usuario"])?>"><?=h($i["usuario"])?></a></strong><time><?=h($i["fecha"])?></time></div><p>Está interesado en <a href="index.php?id=<?=(int)$i["producto_id"]?>"><?=h($i["titulo"])?></a>.</p><div class="acciones-mi-interes"><a class="boton boton-enviar-mensaje" href="mi_cuenta.php?tab=mensajes&amp;para=<?=rawurlencode($i["usuario"])?>">Enviar mensaje</a></div></article><?php endforeach; ?></div><?php endif; ?></section>
 <?php endif; ?>
 <?php else: ?>
 <?php if($error):?><div class="error"><?=h($error)?></div><?php endif;?>
-<?php if(!empty($errorNotificaciones)): ?><div class="error"><?=h($errorNotificaciones)?></div><?php else: ?>
+<?php if(!empty($errorMensajesVisitantes)): ?><div class="error"><?=h($errorMensajesVisitantes)?></div><?php else: ?>
 <section class="panel-formulario panel-notificaciones"><h2>Mensajes de visitantes</h2><p class="ayuda-formulario"><?=$notificacionesNoLeidas?> mensaje(s) sin leer.</p>
 <?php if(!$mensajesVisitantes): ?><p class="ayuda-formulario">Todavía no has recibido mensajes de visitantes.</p><?php else: ?>
 <form id="form-eliminar-visitantes" method="post" class="form-seleccion-multiple" onsubmit="return confirm('¿Eliminar los mensajes seleccionados? Esta acción no se puede deshacer.');"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="accion" value="eliminar_mensajes_visitantes"><div class="acciones-seleccion"><label><input type="checkbox" id="seleccionar-todos-visitantes"> Seleccionar todos los permitidos</label><button class="boton boton-peligro" type="submit">Eliminar seleccionados</button></div></form>
