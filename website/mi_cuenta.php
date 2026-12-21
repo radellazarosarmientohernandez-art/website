@@ -359,6 +359,12 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 <?php $paginaActiva=$tabCuenta==="productos_interes"?"productos_interes":($tabCuenta==="mensajes"?"mensajes":($tabCuenta==="productos"?"productos":"perfil")); $tituloCabecera=$esAdmin?"Panel de administración":"Mi cuenta"; $descripcionCabecera=$esAdmin?"Gestiona tus publicaciones, actividad y perfil.":"Administra tus publicaciones y tus datos personales."; require __DIR__ . "/includes/header.php"; ?>
 
 <main class="pagina cuenta-pagina">
+    <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Secciones de Mi cuenta">
+        <a class="pestana-mensajes <?= $tabCuenta === "perfil" ? "activa" : "" ?>" href="mi_cuenta.php?tab=perfil">Perfil</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "productos" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos">Productos publicados</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "productos_interes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos_interes">Productos de interés<?php if ($productosInteresCount > 0): ?><span><?= $productosInteresCount > 99 ? "99+" : $productosInteresCount ?></span><?php endif; ?></a>
+        <a class="pestana-mensajes <?= $tabCuenta === "mensajes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=mensajes">Mensajes<?php if ($mensajesNoLeidos > 0): ?><span><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
+    </nav>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <?php if ($mensaje !== ""): ?><div class="mensaje-exito"><?= h($mensaje) ?></div><?php endif; ?>
 
@@ -390,6 +396,7 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
             </form>
         </details>
         <?php if ($esAdmin): ?>
+            <div class="acciones-formulario"><a class="boton boton-secundario" href="admin_usuarios.php">Gestión de usuarios</a></div>
             <form method="POST" action="optimizar_imagenes.php" onsubmit="return confirm('Se optimizarán las imágenes de todos los productos. Los nombres y las referencias se conservarán. ¿Continuar?');" class="acciones-formulario">
                 <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
                 <button class="boton boton-secundario" type="submit">Optimizar imágenes existentes</button>
