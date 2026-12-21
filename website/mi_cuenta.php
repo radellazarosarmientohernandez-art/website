@@ -300,7 +300,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $qAviso->execute([$registro["usuario_id"] ?? $usuarioId]);
                 $vendedorAviso = $qAviso->fetchColumn() ?: ($_SESSION["usuario"] ?? "Usuario");
                 $urlProducto = "https://" . ($_SERVER["HTTP_HOST"] ?? "joedivael.infinityfree.me") .
-                    rtrim(str_replace("\\\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/")), "/") .
+                    rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/")), "/") .
                     "/index.php?id=" . (int)$idEditar;
                 notificarAdministrador($esEdicion ? "Producto modificado" : "Nuevo producto publicado", [
                     "Evento" => $esEdicion ? "Modificación de producto" : "Nueva publicación",
