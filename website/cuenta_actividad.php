@@ -14,7 +14,7 @@ if(!$integrado){
  $tabRedireccion=$_GET["tab"]??"conversaciones";
  if($tabRedireccion==="mis_intereses")$tabRedireccion="productos_interes";
  if(!in_array($tabRedireccion,["conversaciones","notificaciones","productos_interes"],true))$tabRedireccion="conversaciones";
- $destinoCuenta="mi_cuenta.php?actividad=1&tab=".rawurlencode($tabRedireccion);
+ $tabCuentaRedireccion=in_array($tabRedireccion,["conversaciones","notificaciones"],true)?"mensajes":$tabRedireccion;$destinoCuenta="mi_cuenta.php?tab=".rawurlencode($tabCuentaRedireccion);
  if(isset($_GET["conversacion"])&&filter_var($_GET["conversacion"],FILTER_VALIDATE_INT))$destinoCuenta.="&conversacion=".(int)$_GET["conversacion"];
  if(isset($_GET["para"])&&trim((string)$_GET["para"])!=="")$destinoCuenta.="&para=".rawurlencode(trim((string)$_GET["para"]));
  header("Location: ".$destinoCuenta,true,302);exit;
@@ -22,18 +22,18 @@ if(!$integrado){
 $yo=(int)$_SESSION["usuario_id"];
 $esAdmin=(($_SESSION["rol"]??"")==="admin");
 if(empty($_SESSION["csrf_token"]))$_SESSION["csrf_token"]=bin2hex(random_bytes(32));
-$error="";$destino=filter_input(INPUT_GET,"para",FILTER_UNSAFE_RAW);$destino=trim((string)$destino);
+$error="";$destino=trim((string)($_GET["para"]??""));
 if($_SERVER["REQUEST_METHOD"]==="POST"){
  if(!hash_equals($_SESSION["csrf_token"],$_POST["csrf_token"]??"")){http_response_code(403);exit("Formulario caducado.");}
  if(($_POST["accion"]??"")==="eliminar_mensajes_visitantes"){
   $ids=array_values(array_unique(array_filter(array_map("intval",$_POST["mensajes_visitantes_ids"]??[]),fn($v)=>$v>0)));
   if($ids){$marks=implode(",",array_fill(0,count($ids),"?"));if($esAdmin){$q=$conexion->prepare("DELETE FROM mensajes_visitantes WHERE id IN ($marks)");$q->execute($ids);}else{$q=$conexion->prepare("DELETE FROM mensajes_visitantes WHERE id IN ($marks) AND vendedor_id=? AND contacto IS NOT NULL AND TRIM(contacto)<>''");$q->execute(array_merge($ids,[$yo]));}}
-  header("Location: mi_cuenta.php?actividad=1&tab=conversaciones");exit;
+  header("Location: mi_cuenta.php?tab=mensajes");exit;
  }
  if(($_POST["accion"]??"")==="eliminar_mensajes_chat"){
   $ids=array_values(array_unique(array_filter(array_map("intval",$_POST["mensajes_chat_ids"]??[]),fn($v)=>$v>0)));
   if($ids){$marks=implode(",",array_fill(0,count($ids),"?"));$q=$conexion->prepare("DELETE FROM mensajes WHERE id IN ($marks) AND (remitente_id=? OR destinatario_id=?)");$q->execute(array_merge($ids,[$yo,$yo]));}
-  $volverId=filter_var($_POST["otro_usuario_id"]??null,FILTER_VALIDATE_INT);header("Location: mi_cuenta.php?actividad=1&tab=conversaciones".($volverId?"&conversacion=".$volverId:""));exit;
+  $volverId=filter_var($_POST["otro_usuario_id"]??null,FILTER_VALIDATE_INT);header("Location: mi_cuenta.php?tab=mensajes".($volverId?"&conversacion=".$volverId:""));exit;
  }
  if(($_POST["accion"]??"")==="eliminar_mensaje_anonimo"){
   if(!$esAdmin){http_response_code(403);exit("No tienes permiso para eliminar mensajes anónimos.");}
@@ -47,7 +47,7 @@ if($_SERVER["REQUEST_METHOD"]==="POST"){
  if(($_POST["accion"]??"")==="marcar_visitante_leido"){
   $mensajeId=filter_var($_POST["mensaje_id"]??null,FILTER_VALIDATE_INT);
   if($mensajeId){$q=$conexion->prepare("UPDATE mensajes_visitantes SET leido=1 WHERE id=? AND vendedor_id=? AND contacto IS NOT NULL AND TRIM(contacto) <> ''");$q->execute([$mensajeId,$yo]);}
-  header("Location: ".($integrado?"mi_cuenta.php?actividad=1&tab=conversaciones":"mi_cuenta.php?tab=mensajes"));exit;
+  header("Location: "."mi_cuenta.php?tab=mensajes");exit;
  }
  if(($_POST["accion"]??"")==="cancelar_interes"){
   $interesId=filter_var($_POST["interes_id"]??null,FILTER_VALIDATE_INT);
@@ -55,7 +55,7 @@ if($_SERVER["REQUEST_METHOD"]==="POST"){
    $q=$conexion->prepare("DELETE FROM intereses WHERE id=? AND usuario_id=?");
    $q->execute([$interesId,$yo]);
   }
-  header("Location: ".($integrado?"mi_cuenta.php?actividad=1&tab=productos_interes":"mi_cuenta.php?tab=productos_interes"));exit;
+  header("Location: "."mi_cuenta.php?tab=productos_interes");exit;
  }
  if(($_POST["accion"]??"")==="eliminar_conversacion"){
   $otroId=filter_var($_POST["otro_usuario_id"]??null,FILTER_VALIDATE_INT);
@@ -67,9 +67,9 @@ if($_SERVER["REQUEST_METHOD"]==="POST"){
  }
  $destId=filter_var($_POST["destinatario_id"]??null,FILTER_VALIDATE_INT);$texto=trim($_POST["mensaje"]??"");
  if(!$destId||$destId===$yo||$texto===""||longitudTexto($texto)>5000)$error="Selecciona un destinatario y escribe un mensaje de hasta 5000 caracteres.";
- else{$q=$conexion->prepare("SELECT id FROM usuarios WHERE id=?");$q->execute([$destId]);if(!$q->fetchColumn())$error="El usuario seleccionado no existe.";else{$q=$conexion->prepare("INSERT INTO mensajes(remitente_id,destinatario_id,mensaje) VALUES(?,?,?)");$q->execute([$yo,$destId,$texto]);header("Location: ".($integrado?"mi_cuenta.php?actividad=1&conversacion=".$destId:"mi_cuenta.php?tab=mensajes&conversacion=".$destId));exit;}}
+ else{$q=$conexion->prepare("SELECT id FROM usuarios WHERE id=?");$q->execute([$destId]);if(!$q->fetchColumn())$error="El usuario seleccionado no existe.";else{$q=$conexion->prepare("INSERT INTO mensajes(remitente_id,destinatario_id,mensaje) VALUES(?,?,?)");$q->execute([$yo,$destId,$texto]);header("Location: "."mi_cuenta.php?tab=mensajes&conversacion=".$destId);exit;}}
 }
-$destId=filter_input(INPUT_GET,"conversacion",FILTER_VALIDATE_INT);
+$destId=filter_var($_GET["conversacion"]??null,FILTER_VALIDATE_INT);
 if($destino!==""){$q=$conexion->prepare("SELECT id FROM usuarios WHERE usuario=?");$q->execute([$destino]);$destId=(int)$q->fetchColumn();}
 $chat=[];$persona=null;
 if($destId&&$destId!==$yo){
