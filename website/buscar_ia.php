@@ -27,6 +27,19 @@ if ($consulta === '' || $longitud > 500) {
     volverCatalogo();
 }
 
+// Límite básico por sesión para proteger el consumo de la API.
+$ahora = time();
+$historial = array_values(array_filter(
+    (array)($_SESSION['busquedas_ia_timestamps'] ?? []),
+    static fn($marca) => is_int($marca) && $marca > $ahora - 600
+));
+if (count($historial) >= 8) {
+    $_SESSION['busqueda_ia_mensaje'] = 'Has alcanzado el límite temporal de búsquedas inteligentes. Puedes continuar usando los filtros tradicionales.';
+    volverCatalogo(['q' => $consulta]);
+}
+$historial[] = $ahora;
+$_SESSION['busquedas_ia_timestamps'] = $historial;
+
 $configPath = __DIR__ . '/private/openai_config.php';
 if (!is_file($configPath)) {
     $_SESSION['busqueda_ia_mensaje'] = 'La búsqueda inteligente todavía no está configurada. Puedes utilizar la búsqueda tradicional.';
