@@ -354,7 +354,7 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="cuenta-body">
-<?php $paginaActiva=in_array($tabCuenta,["productos","productos_interes","personas_interesadas","mensajes"],true)?$tabCuenta:"productos"; $tituloCabecera=$esAdmin?"Panel de administración":"Mi cuenta"; $descripcionCabecera=$esAdmin?"Gestiona tus publicaciones, actividad y perfil.":"Administra tus publicaciones y tus datos personales."; require __DIR__ . "/includes/header.php"; ?>
+<?php $paginaActiva=$tabCuenta; $tituloCabecera=$esAdmin?"Panel de administración":"Mi cuenta"; $descripcionCabecera=$esAdmin?"Gestiona tus publicaciones, actividad y perfil.":"Administra tus publicaciones y tus datos personales."; require __DIR__ . "/includes/header.php"; ?>
 
 <main class="pagina cuenta-pagina">
 
