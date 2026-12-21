@@ -40,6 +40,4 @@ jobs:
             **/.git*/**
             **/node_modules/**
             **/private/smtp_config.php
-            **/private/openai_config.php
-            **/private/gemini_config.php
             **/private/groq_config.php
