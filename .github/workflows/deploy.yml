@@ -31,6 +31,7 @@ jobs:
           local-dir: ./website/
           server-dir: /htdocs/
           dangerous-clean-slate: false
+          state-name: .ftp-deploy-sync-state-backup3.json
           exclude: |
             **/.git*
             **/.git*/**
