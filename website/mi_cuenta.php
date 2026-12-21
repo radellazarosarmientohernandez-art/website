@@ -339,11 +339,10 @@ $contenidos = $q->fetchAll(PDO::FETCH_ASSOC);
 
 $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
 
-$tabCuenta = $_GET["tab"] ?? ((isset($_GET["crear"]) || $contenidoEditar) ? "productos" : "productos");
-if ($tabCuenta === "conversaciones") $tabCuenta = "mensajes";
+$tabCuenta = $_GET["tab"] ?? "productos";
+if ($tabCuenta === "conversaciones" || $tabCuenta === "notificaciones") $tabCuenta = "mensajes";
 if ($tabCuenta === "mis_intereses") $tabCuenta = "productos_interes";
-if ($tabCuenta === "notificaciones" || $tabCuenta === "personas_interesadas") $tabCuenta = "mensajes";
-if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes"], true)) $tabCuenta = "productos";
+if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes", "personas_interesadas"], true)) $tabCuenta = "productos";
 $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 ?>
 <!DOCTYPE html>
@@ -355,7 +354,7 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="cuenta-body">
-<?php $paginaActiva=$tabCuenta==="mensajes"?"notificaciones":($tabCuenta==="productos"?"productos":($tabCuenta==="productos_interes"?"notificaciones":"perfil")); $tituloCabecera=$esAdmin?"Panel de administración":"Mi cuenta"; $descripcionCabecera=$esAdmin?"Gestiona tus publicaciones, actividad y perfil.":"Administra tus publicaciones y tus datos personales."; require __DIR__ . "/includes/header.php"; ?>
+<?php $paginaActiva=in_array($tabCuenta,["productos","productos_interes","personas_interesadas","mensajes"],true)?$tabCuenta:"productos"; $tituloCabecera=$esAdmin?"Panel de administración":"Mi cuenta"; $descripcionCabecera=$esAdmin?"Gestiona tus publicaciones, actividad y perfil.":"Administra tus publicaciones y tus datos personales."; require __DIR__ . "/includes/header.php"; ?>
 
 <main class="pagina cuenta-pagina">
 
@@ -390,7 +389,6 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
             </form>
         </details>
         <?php if ($esAdmin): ?>
-            <div class="acciones-formulario"><a class="boton boton-secundario" href="admin_usuarios.php">Gestión de usuarios</a></div>
             <form method="POST" action="optimizar_imagenes.php" onsubmit="return confirm('Se optimizarán las imágenes de todos los productos. Los nombres y las referencias se conservarán. ¿Continuar?');" class="acciones-formulario">
                 <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
                 <button class="boton boton-secundario" type="submit">Optimizar imágenes existentes</button>
