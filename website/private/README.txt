@@ -1,4 +1,4 @@
-CONFIGURACION PRIVADA DE CORREO - GALANTIS SHOP
+CONFIGURACION PRIVADA DE CORREO - VENTASHLG
 
 CONFIGURACION SMTP
 1. En InfinityFree, dentro de /htdocs/private/, copia smtp_config.example.php y nombra la copia smtp_config.php.
