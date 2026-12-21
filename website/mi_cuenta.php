@@ -339,12 +339,11 @@ $contenidos = $q->fetchAll(PDO::FETCH_ASSOC);
 
 $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
 
-$tabCuenta = $_GET["tab"] ?? (isset($_GET["actividad"]) ? ($_GET["tab"] ?? "mensajes") : ((isset($_GET["crear"]) || $contenidoEditar) ? "productos" : "perfil"));
+$tabCuenta = $_GET["tab"] ?? ((isset($_GET["crear"]) || $contenidoEditar) ? "productos" : "productos");
 if ($tabCuenta === "conversaciones") $tabCuenta = "mensajes";
 if ($tabCuenta === "mis_intereses") $tabCuenta = "productos_interes";
-if ($tabCuenta === "notificaciones") $tabCuenta = "personas_interesadas";
-if ($tabCuenta === "personas_interesadas" || $tabCuenta === "notificaciones") $tabCuenta = "productos";
-if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes"], true)) $tabCuenta = "perfil";
+if ($tabCuenta === "notificaciones" || $tabCuenta === "personas_interesadas") $tabCuenta = "mensajes";
+if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes"], true)) $tabCuenta = "productos";
 $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 ?>
 <!DOCTYPE html>
@@ -356,15 +355,10 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="cuenta-body">
-<?php $paginaActiva=$tabCuenta==="productos_interes"?"productos_interes":($tabCuenta==="mensajes"?"mensajes":($tabCuenta==="productos"?"productos":"perfil")); $tituloCabecera=$esAdmin?"Panel de administración":"Mi cuenta"; $descripcionCabecera=$esAdmin?"Gestiona tus publicaciones, actividad y perfil.":"Administra tus publicaciones y tus datos personales."; require __DIR__ . "/includes/header.php"; ?>
+<?php $paginaActiva=$tabCuenta==="mensajes"?"notificaciones":($tabCuenta==="productos"?"productos":($tabCuenta==="productos_interes"?"notificaciones":"perfil")); $tituloCabecera=$esAdmin?"Panel de administración":"Mi cuenta"; $descripcionCabecera=$esAdmin?"Gestiona tus publicaciones, actividad y perfil.":"Administra tus publicaciones y tus datos personales."; require __DIR__ . "/includes/header.php"; ?>
 
 <main class="pagina cuenta-pagina">
-    <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Secciones de Mi cuenta">
-        <a class="pestana-mensajes <?= $tabCuenta === "perfil" ? "activa" : "" ?>" href="mi_cuenta.php?tab=perfil">Perfil</a>
-        <a class="pestana-mensajes <?= $tabCuenta === "productos" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos">Productos publicados</a>
-        <a class="pestana-mensajes <?= $tabCuenta === "productos_interes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos_interes">Productos de interés<?php if ($productosInteresCount > 0): ?><span><?= $productosInteresCount > 99 ? "99+" : $productosInteresCount ?></span><?php endif; ?></a>
-        <a class="pestana-mensajes <?= $tabCuenta === "mensajes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=mensajes">Mensajes<?php if ($mensajesNoLeidos > 0): ?><span><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
-    </nav>
+
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <?php if ($mensaje !== ""): ?><div class="mensaje-exito"><?= h($mensaje) ?></div><?php endif; ?>
 
