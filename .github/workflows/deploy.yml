@@ -36,3 +36,4 @@ jobs:
             **/.git*/**
             **/node_modules/**
             **/private/smtp_config.php
+            **/private/firebase_config.php
