@@ -65,18 +65,19 @@ function interpretarBusquedaConIA(string $consulta, array $config): array
 
     $respuesta = curl_exec($ch);
     $errorCurl = curl_error($ch);
+    $numeroErrorCurl = (int)curl_errno($ch);
     $codigoHttp = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
     if ($respuesta === false) {
         error_log('OpenAI búsqueda: ' . $errorCurl);
-        throw new RuntimeException('No se pudo conectar con el servicio de búsqueda inteligente.');
+        throw new RuntimeException('Error de conexión cURL (' . $numeroErrorCurl . '): ' . $errorCurl);
     }
 
     $datos = json_decode($respuesta, true);
     if ($codigoHttp < 200 || $codigoHttp >= 300) {
         error_log('OpenAI búsqueda HTTP ' . $codigoHttp . ': ' . substr((string)$respuesta, 0, 1200));
-        throw new RuntimeException('OpenAI no pudo interpretar la búsqueda en este momento.');
+        throw new RuntimeException('La API de OpenAI respondió con HTTP ' . $codigoHttp . '.');
     }
 
     $textoSalida = '';
