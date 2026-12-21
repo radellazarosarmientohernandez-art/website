@@ -88,12 +88,14 @@ try {
     error_log("No se pudieron cargar las imágenes del catálogo: ".$eImagenes->getMessage());
    }
   }
-  $parametrosPaginacion=$_GET; unset($parametrosPaginacion["pagina"],$parametrosPaginacion["id"]);
+  $parametrosPaginacion=$_GET; unset($parametrosPaginacion["pagina"],$parametrosPaginacion["id"],$parametrosPaginacion["ia_fallback"]);
  }
 } catch(Throwable $e) { error_log("Error al cargar productos: ".$e->getMessage()); $errorCatalogo=true; }
 
 if (empty($_SESSION["csrf_token"])) $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 $csrf = $_SESSION["csrf_token"];
+$avisoBusquedaIA = (string)($_SESSION["busqueda_ia_mensaje"] ?? "");
+unset($_SESSION["busqueda_ia_mensaje"]);
 $mensajeAccion = "";
 $errorAccion = "";
 $comentarios = [];
@@ -284,7 +286,13 @@ if ($producto) {
    <?php if($esAdmin): ?></form><script>document.getElementById("seleccionar-todos-comentarios")?.addEventListener("change",function(){document.querySelectorAll('input[name="comentarios_ids[]"]').forEach(c=>c.checked=this.checked);});</script><?php endif; ?><?php endif; ?>
  </section>
 <?php elseif(!$errorCatalogo && !$producto): ?>
+ <?php if($avisoBusquedaIA!==""): ?><p class="aviso-busqueda-ia"><?=h($avisoBusquedaIA)?></p><?php endif; ?>
  <div class="catalogo-herramientas">
+  <form class="busqueda-ia-form" method="post" action="buscar_ia.php">
+   <label for="consulta-ia"><span>Buscar con inteligencia artificial</span><input id="consulta-ia" type="search" name="consulta_ia" maxlength="500" required placeholder="Ej.: salas rojas por menos de 50000"></label>
+   <input type="hidden" name="csrf_token" value="<?=h($csrf)?>">
+   <button class="boton" type="submit">Buscar con IA</button>
+  </form>
   <div class="acciones-catalogo-principales"><a class="boton boton-publicar" href="<?= $autenticado ? 'mi_cuenta.php?tab=productos&crear=1' : 'login.php?return='.rawurlencode('mi_cuenta.php?tab=productos&crear=1') ?>">＋ Publicar un producto</a><span>¿Tienes algo que ofrecer? Publícalo en VentasHLG.</span></div>
   <details class="busqueda-lateral">
    <summary aria-label="Abrir opciones de búsqueda y filtros">
