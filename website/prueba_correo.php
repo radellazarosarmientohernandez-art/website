@@ -40,32 +40,58 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $mensajeEstado = "El asunto contiene caracteres no permitidos.";
             $tipoEstado = "error";
         } else {
-            $asuntoCodificado = function_exists("mb_encode_mimeheader")
-                ? mb_encode_mimeheader($asunto, "UTF-8", "B", "\r\n")
-                : $asunto;
-            $cabeceras = [];
-            $cabeceras[] = "MIME-Version: 1.0";
-            $cabeceras[] = "Content-Type: text/plain; charset=UTF-8";
-            $cabeceras[] = "From: Galantis Shop <noreply@joedivael.infinityfree.me>";
-            $cabeceras[] = "Reply-To: radellazarosarmientohernandez@gmail.com";
-            $cabeceras[] = "X-Mailer: PHP/" . phpversion();
+            $configPath = dirname(__DIR__) . "/smtp_config.php";
+            $mailerPath = __DIR__ . "/includes/PHPMailer/src/";
 
-            try {
-                $enviado = mail($destinatario, $asuntoCodificado, $mensaje, implode("\r\n", $cabeceras));
-                $_SESSION["ultimo_envio_correo_test"] = time();
-                if ($enviado) {
-                    $mensajeEstado = "PHP aceptó la solicitud de envío. Esto no garantiza que InfinityFree haya entregado el correo; comprueba la bandeja de entrada y la carpeta de spam.";
+            if (!is_file($configPath) || !is_readable($configPath)) {
+                $mensajeEstado = "Falta el archivo privado de configuración SMTP. Consulta las instrucciones de instalación.";
+                $tipoEstado = "error";
+            } elseif (!is_file($mailerPath . "PHPMailer.php") || !is_file($mailerPath . "SMTP.php") || !is_file($mailerPath . "Exception.php")) {
+                $mensajeEstado = "No se encuentra la biblioteca PHPMailer. Vuelve a subir los archivos del sitio.";
+                $tipoEstado = "error";
+            } else {
+                try {
+                    $smtpConfig = require $configPath;
+                    if (!is_array($smtpConfig) || empty($smtpConfig["username"]) || empty($smtpConfig["password"])) {
+                        throw new RuntimeException("La configuración SMTP está incompleta.");
+                    }
+
+                    require_once $mailerPath . "Exception.php";
+                    require_once $mailerPath . "PHPMailer.php";
+                    require_once $mailerPath . "SMTP.php";
+
+                    $correo = new \\PHPMailer\\PHPMailer\\PHPMailer(true);
+                    $correo->isSMTP();
+                    $correo->Host = "smtp.gmail.com";
+                    $correo->SMTPAuth = true;
+                    $correo->Username = (string)$smtpConfig["username"];
+                    $correo->Password = (string)$smtpConfig["password"];
+                    $correo->SMTPSecure = \\PHPMailer\\PHPMailer\\PHPMailer::ENCRYPTION_STARTTLS;
+                    $correo->Port = 587;
+                    $correo->CharSet = "UTF-8";
+                    $correo->Timeout = 20;
+                    $correo->SMTPDebug = 0;
+                    $correo->setFrom($correo->Username, "Galantis Shop");
+                    $correo->addAddress($destinatario);
+                    $correo->addReplyTo($correo->Username, "Galantis Shop");
+                    $correo->Subject = $asunto;
+                    $correo->Body = $mensaje;
+                    $correo->isHTML(false);
+                    $correo->send();
+
+                    $_SESSION["ultimo_envio_correo_test"] = time();
+                    $mensajeEstado = "Gmail aceptó el envío mediante SMTP. Comprueba la bandeja de entrada y la carpeta de spam.";
                     $tipoEstado = "exito";
                     $asunto = "";
                     $mensaje = "";
-                } else {
-                    $mensajeEstado = "PHP no pudo aceptar el envío. En el plan gratuito de InfinityFree, la función mail() está muy restringida; para enviar correos de forma fiable se necesita un servicio SMTP externo.";
+                } catch (Throwable $e) {
+                    error_log("Prueba SMTP Galantis Shop: " . $e->getMessage());
+                    if (isset($correo) && $correo instanceof \\PHPMailer\\PHPMailer\\PHPMailer) {
+                        error_log("Detalle PHPMailer: " . $correo->ErrorInfo);
+                    }
+                    $mensajeEstado = "No se pudo enviar el correo mediante Gmail SMTP. Revisa el archivo de configuración, la contraseña de aplicación y el registro de errores PHP.";
                     $tipoEstado = "error";
                 }
-            } catch (Throwable $e) {
-                error_log("Prueba de correo: " . $e->getMessage());
-                $mensajeEstado = "Se produjo un error al intentar enviar el correo. Revisa el registro de errores de PHP.";
-                $tipoEstado = "error";
             }
         }
     }
@@ -121,7 +147,7 @@ button:hover{background:#205b90}
 <button type="submit">Enviar correo de prueba</button>
 </form>
 
-<p class="nota">Acceso exclusivo para administradores con sesión iniciada. Se limita el envío a un intento cada 30 segundos. El formulario utiliza PHP mail(); en InfinityFree gratuito esta función está muy restringida y un resultado positivo no garantiza la entrega.</p>
+<p class="nota">Acceso exclusivo para administradores con sesión iniciada. Se limita el envío a un intento cada 30 segundos. El envío se realiza mediante Gmail SMTP cifrado (STARTTLS). Las credenciales se guardan fuera de la carpeta pública del sitio.</p>
 </main>
 </body>
 </html>
