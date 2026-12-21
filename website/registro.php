@@ -2,6 +2,7 @@
 session_start();
 require_once "conexion.php";
 require_once "imagen_utils.php";
+require_once __DIR__ . "/includes/notificaciones_correo.php";
 
 if (isset($_SESSION["usuario_id"], $_SESSION["usuario"])) {
     header("Location: mi_cuenta.php");
@@ -92,8 +93,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $correo !== "" ? $correo : null,
                         $direccion !== "" ? $direccion : null
                     ]);
+                    $nuevoUsuarioId = (int)$conexion->lastInsertId();
+                    notificarAdministrador("Nuevo usuario registrado", [
+                        "Usuario" => $usuario,
+                        "Nombre completo" => $nombre,
+                        "Teléfono" => $telefono,
+                        "Correo electrónico" => $correo,
+                        "Fecha" => date("Y-m-d H:i:s")
+                    ]);
                     session_regenerate_id(true);
-                    $_SESSION["usuario_id"] = (int)$conexion->lastInsertId();
+                    $_SESSION["usuario_id"] = $nuevoUsuarioId;
                     $_SESSION["usuario"] = $usuario;
                     $_SESSION["rol"] = "miembro";
                     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
