@@ -60,13 +60,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     require_once $mailerPath . "PHPMailer.php";
                     require_once $mailerPath . "SMTP.php";
 
-                    $correo = new \\PHPMailer\\PHPMailer\\PHPMailer(true);
+                    $correo = new \PHPMailer\PHPMailer\PHPMailer(true);
                     $correo->isSMTP();
                     $correo->Host = "smtp.gmail.com";
                     $correo->SMTPAuth = true;
                     $correo->Username = (string)$smtpConfig["username"];
                     $correo->Password = (string)$smtpConfig["password"];
-                    $correo->SMTPSecure = \\PHPMailer\\PHPMailer\\PHPMailer::ENCRYPTION_STARTTLS;
+                    $correo->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
                     $correo->Port = 587;
                     $correo->CharSet = "UTF-8";
                     $correo->Timeout = 20;
@@ -86,7 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $mensaje = "";
                 } catch (Throwable $e) {
                     error_log("Prueba SMTP Galantis Shop: " . $e->getMessage());
-                    if (isset($correo) && $correo instanceof \\PHPMailer\\PHPMailer\\PHPMailer) {
+                    if (isset($correo) && $correo instanceof \PHPMailer\PHPMailer\PHPMailer) {
                         error_log("Detalle PHPMailer: " . $correo->ErrorInfo);
                     }
                     $mensajeEstado = "No se pudo enviar el correo mediante Gmail SMTP. Revisa el archivo de configuración, la contraseña de aplicación y el registro de errores PHP.";
