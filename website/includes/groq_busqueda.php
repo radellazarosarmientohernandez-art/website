@@ -33,6 +33,7 @@ function interpretarBusquedaConIA(string $consulta, array $config): array
             ['role' => 'user', 'content' => $consulta]
         ],
         'response_format' => ['type' => 'json_object'],
+        'reasoning_format' => 'hidden',
         'temperature' => 0.1,
         'max_completion_tokens' => 400
     ];
