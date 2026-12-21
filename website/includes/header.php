@@ -21,6 +21,7 @@ $totalActividadHeader=$mensajesHeader+$avisosHeader;
  <a class="boton boton-cabecera" href="registro.php">Registrarse</a>
  <?php else: ?>
  <a class="boton boton-cabecera boton-cabecera-secundario" href="<?= $paginaActiva === "catalogo" ? "mi_cuenta.php" : "index.php" ?>"><?= $paginaActiva === "catalogo" ? "Mi cuenta" : "Catálogo" ?></a>
+ <a class="boton boton-cabecera boton-cabecera-secundario" href="cerrar_sesion.php">Cerrar sesión</a>
  <?php endif; ?>
  </nav></div>
  <?php if($tituloCabecera!==""): ?><div class="header-introduccion"><span class="etiqueta">Galantis Shop · Comunidad</span><h1 class="catalogo-titulo"><?=h($tituloCabecera)?></h1><?php if($descripcionCabecera!==""): ?><p class="catalogo-descripcion"><?=h($descripcionCabecera)?></p><?php endif; ?></div><?php endif; ?>
@@ -28,6 +29,7 @@ $totalActividadHeader=$mensajesHeader+$avisosHeader;
 <!-- Navegación del área privada. El catálogo permanece independiente. -->
 <?php if($autenticadoHeader && $paginaActiva !== "catalogo"): ?>
 <nav class="barra-navegacion" aria-label="Secciones de Mi cuenta"><div class="barra-navegacion-interior">
+ <a class="enlace-navegacion <?=$paginaActiva==="perfil"?"activa":""?>" href="mi_cuenta.php?tab=perfil">Mi perfil</a>
  <a class="enlace-navegacion <?=$paginaActiva==="productos"?"activa":""?>" href="mi_cuenta.php?tab=productos">Mis productos</a>
  <a class="enlace-navegacion <?=$paginaActiva==="productos_interes"?"activa":""?>" href="mi_cuenta.php?tab=productos_interes">Productos de interés</a>
  <a class="enlace-navegacion <?=$paginaActiva==="personas_interesadas"?"activa":""?>" href="mi_cuenta.php?tab=personas_interesadas">Personas interesadas</a>
