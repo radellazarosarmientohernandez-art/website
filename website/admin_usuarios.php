@@ -38,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"]==="POST") {
     notificarAdministrador("Cuenta(s) de usuario eliminada(s)",[
      "Usuarios eliminados"=>implode(", ",$lineasUsuarios),
      "Cantidad de cuentas"=>count($ids),
-     "Productos eliminados"=> $productosEliminados ? implode("\\n",$productosEliminados) : "Sin productos publicados",
+     "Productos eliminados"=> $productosEliminados ? implode("\n",$productosEliminados) : "Sin productos publicados",
      "Fecha"=>date("Y-m-d H:i:s")
     ]);
     foreach(array_unique($archivos) as $f){$q=$conexion->prepare("SELECT COUNT(*) FROM contenido_imagenes WHERE imagen=?");$q->execute([$f]);if((int)$q->fetchColumn()===0){$ruta=__DIR__."/uploads/".basename($f);if(is_file($ruta))unlink($ruta);}}
