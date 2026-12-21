@@ -14,7 +14,7 @@ $totalActividadHeader=$mensajesHeader+$avisosHeader;
 ?>
 <!-- Cabecera única reutilizada en las páginas públicas y privadas. -->
 <header class="header"><div class="header-principal">
- <h2><a class="marca" href="<?= $autenticadoHeader ? "mi_cuenta.php" : "index.php" ?>"><span class="marca-texto"><span>Galantis Shop</span></span></a></h2>
+ <h2><a class="marca" href="<?= $autenticadoHeader ? "mi_cuenta.php" : "index.php" ?>"><span class="marca-texto"><span>VentasHLG</span></span></a></h2>
  <nav class="header-usuario" aria-label="Acceso">
  <?php if(!$autenticadoHeader): ?>
  <a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a>
@@ -24,7 +24,7 @@ $totalActividadHeader=$mensajesHeader+$avisosHeader;
  <a class="boton boton-cabecera boton-cabecera-secundario" href="cerrar_sesion.php">Cerrar sesión</a>
  <?php endif; ?>
  </nav></div>
- <?php if($tituloCabecera!==""): ?><div class="header-introduccion"><span class="etiqueta">Galantis Shop · Comunidad</span><h1 class="catalogo-titulo"><?=h($tituloCabecera)?></h1><?php if($descripcionCabecera!==""): ?><p class="catalogo-descripcion"><?=h($descripcionCabecera)?></p><?php endif; ?></div><?php endif; ?>
+ <?php if($tituloCabecera!==""): ?><div class="header-introduccion"><span class="etiqueta">VentasHLG · Comunidad</span><h1 class="catalogo-titulo"><?=h($tituloCabecera)?></h1><?php if($descripcionCabecera!==""): ?><p class="catalogo-descripcion"><?=h($descripcionCabecera)?></p><?php endif; ?></div><?php endif; ?>
 </header>
 <!-- Navegación del área privada. El catálogo permanece independiente. -->
 <?php if($autenticadoHeader && $paginaActiva !== "catalogo"): ?>
