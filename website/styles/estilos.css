@@ -890,7 +890,7 @@ strong, b,
 }
 
 
-/* Identidad del sitio: Galantis Shop */
+/* Identidad del sitio: VentasHLG */
 .header .marca-texto {
     display: flex;
     flex-direction: column;
@@ -1582,7 +1582,7 @@ select,
 }
 
 
-/* Encabezado compacto con la marca Galantis Shop como elemento principal */
+/* Encabezado compacto con la marca VentasHLG como elemento principal */
 .header{
     padding-top:10px;
     padding-bottom:24px;
