@@ -55,6 +55,12 @@ try {
     volverCatalogo(array_filter($filtros, static fn($v) => $v !== ''));
 } catch (Throwable $e) {
     error_log('Búsqueda IA: ' . $e->getMessage());
-    $_SESSION['busqueda_ia_mensaje'] = 'No se pudo utilizar la IA; se aplicó la búsqueda tradicional con tus palabras.';
+    $mensajeFallback = 'No se pudo utilizar la IA; se aplicó la búsqueda tradicional con tus palabras.';
+    // El detalle técnico solo se muestra a administradores para facilitar el diagnóstico sin exponerlo a visitantes.
+    if (($_SESSION['rol'] ?? '') === 'admin') {
+        $detalle = trim((string)$e->getMessage());
+        if ($detalle !== '') $mensajeFallback .= ' Detalle técnico: ' . $detalle;
+    }
+    $_SESSION['busqueda_ia_mensaje'] = $mensajeFallback;
     volverCatalogo(['q' => $consulta, 'ia_fallback' => 1]);
 }
