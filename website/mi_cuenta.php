@@ -359,7 +359,7 @@ $tabCuenta = $_GET["tab"] ?? "productos";
 if ($tabCuenta === "conversaciones" || $tabCuenta === "notificaciones") $tabCuenta = "mensajes";
 if ($tabCuenta === "mis_intereses") $tabCuenta = "productos_interes";
 if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes", "personas_interesadas"], true)) $tabCuenta = "productos";
-$tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
+$tabActividad = $tabCuenta;
 ?>
 <!DOCTYPE html>
 <html lang="es">
