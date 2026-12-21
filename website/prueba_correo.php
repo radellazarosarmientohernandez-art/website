@@ -40,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $mensajeEstado = "El asunto contiene caracteres no permitidos.";
             $tipoEstado = "error";
         } else {
-            $configPath = dirname(__DIR__) . "/smtp_config.php";
+            $configPath = __DIR__ . "/private/smtp_config.php";
             $mailerPath = __DIR__ . "/includes/PHPMailer/src/";
 
             if (!is_file($configPath) || !is_readable($configPath)) {
