@@ -207,7 +207,7 @@ if ($producto) {
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= $producto ? h($producto["titulo"]) : "Catálogo de productos" ?> - Galantis Shop</title>
+<title><?= $producto ? h($producto["titulo"]) : "Catálogo de productos" ?> - VentasHLG</title>
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head><body class="catalogo-body">
 <?php $paginaActiva="catalogo"; $tituloCabecera=$producto?"":"Explorar productos"; $descripcionCabecera=$producto?"":"Encuentra productos publicados por nuestra comunidad."; require __DIR__ . "/includes/header.php"; ?>
@@ -285,7 +285,7 @@ if ($producto) {
  </section>
 <?php elseif(!$errorCatalogo && !$producto): ?>
  <div class="catalogo-herramientas">
-  <div class="acciones-catalogo-principales"><a class="boton boton-publicar" href="<?= $autenticado ? 'mi_cuenta.php?tab=productos&crear=1' : 'login.php?return='.rawurlencode('mi_cuenta.php?tab=productos&crear=1') ?>">＋ Publicar un producto</a><span>¿Tienes algo que ofrecer? Publícalo en Galantis Shop.</span></div>
+  <div class="acciones-catalogo-principales"><a class="boton boton-publicar" href="<?= $autenticado ? 'mi_cuenta.php?tab=productos&crear=1' : 'login.php?return='.rawurlencode('mi_cuenta.php?tab=productos&crear=1') ?>">＋ Publicar un producto</a><span>¿Tienes algo que ofrecer? Publícalo en VentasHLG.</span></div>
   <details class="busqueda-lateral">
    <summary aria-label="Abrir opciones de búsqueda y filtros">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
