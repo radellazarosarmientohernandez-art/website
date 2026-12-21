@@ -16,17 +16,20 @@ $totalActividadHeader=$mensajesHeader+$avisosHeader;
 <header class="header"><div class="header-principal">
  <h2><a class="marca" href="<?= $autenticadoHeader ? "mi_cuenta.php" : "index.php" ?>"><span class="marca-texto"><span>Galantis Shop</span></span></a></h2>
  <nav class="header-usuario" aria-label="Acceso">
- <?php if(!$autenticadoHeader): ?><a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a><a class="boton boton-cabecera" href="registro.php">Registrarse</a><?php endif; ?>
+ <?php if(!$autenticadoHeader): ?>
+ <a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a>
+ <a class="boton boton-cabecera" href="registro.php">Registrarse</a>
+ <?php else: ?>
+ <a class="boton boton-cabecera boton-cabecera-secundario" href="<?= $paginaActiva === "catalogo" ? "mi_cuenta.php" : "index.php" ?>"><?= $paginaActiva === "catalogo" ? "Mi cuenta" : "Catálogo" ?></a>
+ <?php endif; ?>
  </nav></div>
  <?php if($tituloCabecera!==""): ?><div class="header-introduccion"><span class="etiqueta">Galantis Shop · Comunidad</span><h1 class="catalogo-titulo"><?=h($tituloCabecera)?></h1><?php if($descripcionCabecera!==""): ?><p class="catalogo-descripcion"><?=h($descripcionCabecera)?></p><?php endif; ?></div><?php endif; ?>
 </header>
-<!-- Navegación principal: el catálogo y el área personal son páginas independientes. -->
-<nav class="barra-navegacion" aria-label="Navegación principal"><div class="barra-navegacion-interior">
- <?php if($autenticadoHeader): ?>
- <a class="enlace-navegacion <?=in_array($paginaActiva,["perfil","productos","productos_interes","mensajes","usuarios"],true)?"activa":""?>" href="mi_cuenta.php">Mi cuenta<?php if($totalActividadHeader>0): ?><span class="contador-nav"><?=$totalActividadHeader>99?"99+":$totalActividadHeader?></span><?php endif; ?></a>
- <a class="enlace-navegacion <?=$paginaActiva==="catalogo"?"activa":""?>" href="index.php">Catálogo</a>
- <a class="enlace-navegacion enlace-salir" href="cerrar_sesion.php">Cerrar sesión</a>
- <?php else: ?>
- <a class="enlace-navegacion <?=$paginaActiva==="catalogo"?"activa":""?>" href="index.php">Catálogo</a>
- <?php endif; ?>
+<!-- Navegación del área privada. El catálogo permanece independiente. -->
+<?php if($autenticadoHeader && $paginaActiva !== "catalogo"): ?>
+<nav class="barra-navegacion" aria-label="Secciones de Mi cuenta"><div class="barra-navegacion-interior">
+ <a class="enlace-navegacion <?=$paginaActiva==="productos"?"activa":""?>" href="mi_cuenta.php?tab=productos">Mis productos</a>
+ <a class="enlace-navegacion <?=$paginaActiva==="notificaciones"?"activa":""?>" href="mi_cuenta.php?tab=notificaciones">Notificaciones<?php if($totalActividadHeader>0): ?><span class="contador-nav"><?=$totalActividadHeader>99?"99+":$totalActividadHeader?></span><?php endif; ?></a>
+ <?php if($adminHeader): ?><a class="enlace-navegacion <?=$paginaActiva==="usuarios"?"activa":""?>" href="admin_usuarios.php">Gestión de usuarios</a><?php endif; ?>
 </div></nav>
+<?php endif; ?>
