@@ -1896,3 +1896,13 @@ select,
  .mensajes-layout .acciones-seleccion{align-items:flex-start}
  .mensajes-layout .acciones-seleccion .boton{width:100%}
 }
+
+
+/* Registro: todos los campos en una sola columna, también en escritorio */
+.registro-container .form-cuenta {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+.registro-container .campo-registro-ancho,
+.registro-container .separador-formulario {
+    grid-column: 1 !important;
+}
