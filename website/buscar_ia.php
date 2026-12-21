@@ -27,7 +27,6 @@ if ($consulta === '' || $longitud > 500) {
     volverCatalogo();
 }
 
-// Límite básico por sesión para proteger el consumo de la API.
 $ahora = time();
 $historial = array_values(array_filter(
     (array)($_SESSION['busquedas_ia_timestamps'] ?? []),
@@ -40,7 +39,7 @@ if (count($historial) >= 8) {
 $historial[] = $ahora;
 $_SESSION['busquedas_ia_timestamps'] = $historial;
 
-$configPath = __DIR__ . '/private/openai_config.php';
+$configPath = __DIR__ . '/private/gemini_config.php';
 if (!is_file($configPath)) {
     $_SESSION['busqueda_ia_mensaje'] = 'La búsqueda inteligente todavía no está configurada. Puedes utilizar la búsqueda tradicional.';
     volverCatalogo(['q' => $consulta, 'ia_fallback' => 1]);
@@ -48,15 +47,14 @@ if (!is_file($configPath)) {
 
 try {
     $config = require $configPath;
-    if (!is_array($config)) throw new RuntimeException('Configuración de OpenAI no válida.');
-    require_once __DIR__ . '/includes/openai_busqueda.php';
+    if (!is_array($config)) throw new RuntimeException('Configuración de Gemini no válida.');
+    require_once __DIR__ . '/includes/gemini_busqueda.php';
     $filtros = interpretarBusquedaConIA($consulta, $config);
-    $_SESSION['busqueda_ia_mensaje'] = 'Búsqueda interpretada con IA. Puedes ajustar los filtros desde «Buscar y filtrar».';
+    $_SESSION['busqueda_ia_mensaje'] = 'Búsqueda interpretada con Gemini. Puedes ajustar los filtros desde «Buscar y filtrar».';
     volverCatalogo(array_filter($filtros, static fn($v) => $v !== ''));
 } catch (Throwable $e) {
-    error_log('Búsqueda IA: ' . $e->getMessage());
-    $mensajeFallback = 'No se pudo utilizar la IA; se aplicó la búsqueda tradicional con tus palabras.';
-    // El detalle técnico solo se muestra a administradores para facilitar el diagnóstico sin exponerlo a visitantes.
+    error_log('Búsqueda Gemini: ' . $e->getMessage());
+    $mensajeFallback = 'No se pudo utilizar Gemini; se aplicó la búsqueda tradicional con tus palabras.';
     if (($_SESSION['rol'] ?? '') === 'admin') {
         $detalle = trim((string)$e->getMessage());
         if ($detalle !== '') $mensajeFallback .= ' Detalle técnico: ' . $detalle;
