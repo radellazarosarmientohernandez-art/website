@@ -37,3 +37,4 @@ jobs:
             **/.git*/**
             **/node_modules/**
             **/private/smtp_config.php
+            **/uploads/imagen.jpg
