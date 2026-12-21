@@ -29,7 +29,9 @@ $totalActividadHeader=$mensajesHeader+$avisosHeader;
 <?php if($autenticadoHeader && $paginaActiva !== "catalogo"): ?>
 <nav class="barra-navegacion" aria-label="Secciones de Mi cuenta"><div class="barra-navegacion-interior">
  <a class="enlace-navegacion <?=$paginaActiva==="productos"?"activa":""?>" href="mi_cuenta.php?tab=productos">Mis productos</a>
- <a class="enlace-navegacion <?=$paginaActiva==="notificaciones"?"activa":""?>" href="mi_cuenta.php?tab=notificaciones">Notificaciones<?php if($totalActividadHeader>0): ?><span class="contador-nav"><?=$totalActividadHeader>99?"99+":$totalActividadHeader?></span><?php endif; ?></a>
+ <a class="enlace-navegacion <?=$paginaActiva==="productos_interes"?"activa":""?>" href="mi_cuenta.php?tab=productos_interes">Productos de interés</a>
+ <a class="enlace-navegacion <?=$paginaActiva==="personas_interesadas"?"activa":""?>" href="mi_cuenta.php?tab=personas_interesadas">Personas interesadas</a>
+ <a class="enlace-navegacion <?=$paginaActiva==="mensajes"?"activa":""?>" href="mi_cuenta.php?tab=mensajes">Mensajes<?php if($totalActividadHeader>0): ?><span class="contador-nav"><?=$totalActividadHeader>99?"99+":$totalActividadHeader?></span><?php endif; ?></a>
  <?php if($adminHeader): ?><a class="enlace-navegacion <?=$paginaActiva==="usuarios"?"activa":""?>" href="admin_usuarios.php">Gestión de usuarios</a><?php endif; ?>
 </div></nav>
 <?php endif; ?>
