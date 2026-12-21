@@ -27,7 +27,7 @@ function notificarAdministrador($asunto, array $detalles) {
         $correo->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
         $correo->Port = 587;
         $correo->CharSet = "UTF-8";
-        $correo->setFrom($smtpConfig["username"], "Galantis Shop");
+        $correo->setFrom($smtpConfig["username"], "VentasHLG");
         $correo->addAddress($smtpConfig["username"]);
         $correo->isHTML(true);
         $correo->Subject = $asunto;
@@ -45,13 +45,13 @@ function notificarAdministrador($asunto, array $detalles) {
         }
         $correo->Body = "<div style='font-family:Arial,sans-serif;color:#243447'><h2>" .
             htmlspecialchars($asunto, ENT_QUOTES, "UTF-8") .
-            "</h2><p>Se ha registrado el siguiente evento en Galantis Shop:</p><table style='border-collapse:collapse'>" .
+            "</h2><p>Se ha registrado el siguiente evento en VentasHLG:</p><table style='border-collapse:collapse'>" .
             $filasHtml . "</table></div>";
-        $correo->AltBody = "Galantis Shop\n\n" . $asunto . "\n\n" . $filasTexto;
+        $correo->AltBody = "VentasHLG\n\n" . $asunto . "\n\n" . $filasTexto;
         $correo->send();
         return true;
     } catch (Throwable $e) {
-        error_log("Galantis Shop: no se pudo enviar el aviso administrativo: " . $e->getMessage());
+        error_log("VentasHLG: no se pudo enviar el aviso administrativo: " . $e->getMessage());
         return false;
     }
 }
