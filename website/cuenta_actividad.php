@@ -85,25 +85,40 @@ $contactos->execute([$yo,$yo,$yo,$yo]);$usuarios=$contactos->fetchAll(PDO::FETCH
 $usuariosConChat=[];$usuariosSinChat=[];
 foreach($usuarios as $u){if((int)$u["total_mensajes"]>0)$usuariosConChat[]=$u;else $usuariosSinChat[]=$u;}
 $qNoLeidos=$conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0");$qNoLeidos->execute([$yo]);$mensajesNoLeidos=(int)$qNoLeidos->fetchColumn();
-if(($_GET["tab"]??"")==="mis_intereses")$_GET["tab"]="productos_interes";
-if(($_GET["tab"]??"")==="notificaciones")$_GET["tab"]="personas_interesadas";
- $tab=$_GET["tab"]??"conversaciones";
-if(!in_array($tab,["conversaciones","personas_interesadas","productos_interes"],true))$tab="conversaciones";
+// Nombre interno uniforme: Mensajes se representa como conversaciones.
+$tab = $tabActividad ?? ($_GET["tab"] ?? "conversaciones");
+if ($tab === "mensajes" || $tab === "notificaciones") $tab = "conversaciones";
+if ($tab === "mis_intereses") $tab = "productos_interes";
+if (!in_array($tab, ["conversaciones", "personas_interesadas", "productos_interes"], true)) $tab = "conversaciones";
 $mensajesVisitantes=[];$intereses=[];$misIntereses=[];
-try{
- if($esAdmin){
+$errorMensajesVisitantes="";$errorIntereses="";$errorMisIntereses="";
+try {
+ if ($esAdmin) {
   $q=$conexion->prepare("SELECT mv.*,c.titulo,u.usuario AS vendedor FROM mensajes_visitantes mv JOIN contenido c ON c.id=mv.producto_id LEFT JOIN usuarios u ON u.id=mv.vendedor_id ORDER BY mv.fecha_envio DESC");
   $q->execute();
- }else{
+ } else {
   $q=$conexion->prepare("SELECT mv.*,c.titulo,NULL AS vendedor FROM mensajes_visitantes mv JOIN contenido c ON c.id=mv.producto_id WHERE mv.vendedor_id=? ORDER BY mv.fecha_envio DESC");
   $q->execute([$yo]);
  }
  $mensajesVisitantes=$q->fetchAll(PDO::FETCH_ASSOC);
+} catch(Throwable $e) {
+ error_log("Mensajes de visitantes: ".$e->getMessage());
+ $errorMensajesVisitantes="No se pudieron cargar los mensajes de visitantes. Revisa mensajes_visitantes y contenido.";
+}
+try {
  $q=$conexion->prepare("SELECT i.id,i.fecha,u.id AS usuario_id,u.usuario,c.titulo,c.id AS producto_id FROM intereses i JOIN usuarios u ON u.id=i.usuario_id JOIN contenido c ON c.id=i.producto_id WHERE i.vendedor_id=? ORDER BY i.fecha DESC");
  $q->execute([$yo]);$intereses=$q->fetchAll(PDO::FETCH_ASSOC);
+} catch(Throwable $e) {
+ error_log("Personas interesadas: ".$e->getMessage());
+ $errorIntereses="No se pudieron cargar las personas interesadas. Revisa la tabla intereses.";
+}
+try {
  $q=$conexion->prepare("SELECT i.id,i.fecha,i.vendedor_id,c.id AS producto_id,c.titulo,c.precio,(SELECT ci.imagen FROM contenido_imagenes ci WHERE ci.contenido_id=c.id ORDER BY ci.id LIMIT 1) AS portada,u.usuario AS vendedor FROM intereses i JOIN contenido c ON c.id=i.producto_id LEFT JOIN usuarios u ON u.id=i.vendedor_id WHERE i.usuario_id=? ORDER BY i.fecha DESC");
  $q->execute([$yo]);$misIntereses=$q->fetchAll(PDO::FETCH_ASSOC);
-}catch(Throwable $e){error_log("No se pudieron cargar las notificaciones: ".$e->getMessage());$errorNotificaciones="No se pudieron cargar las notificaciones. Comprueba que ejecutaste la migración SQL.";}
+} catch(Throwable $e) {
+ error_log("Productos de interés: ".$e->getMessage());
+ $errorMisIntereses="No se pudieron cargar los productos de interés. Revisa intereses y contenido_imagenes.";
+}
 $notificacionesNoLeidas=count(array_filter($mensajesVisitantes,fn($m)=>!empty($m["contacto"])&&(int)$m["leido"]===0));
 $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 ?>
@@ -118,6 +133,7 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 </nav>
 <?php endif; ?>
 <?php if($tab==="productos_interes"): ?>
+<?php if($errorMisIntereses!==""): ?><div class="error"><?=h($errorMisIntereses)?></div><?php else: ?>
 <section class="panel-formulario panel-notificaciones">
 <h2>Productos que te interesan</h2>
 <p class="ayuda-formulario">Aquí puedes consultar los productos en los que has indicado interés y retirarlo cuando quieras.</p>
@@ -142,8 +158,9 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 <?php endforeach; ?></div>
 <?php endif; ?>
 </section>
+<?php endif; ?>
 <?php elseif($tab==="personas_interesadas"): ?>
-<?php if(!empty($errorNotificaciones)): ?><div class="error"><?=h($errorNotificaciones)?></div><?php else: ?>
+<?php if(!empty($errorIntereses)): ?><div class="error"><?=h($errorNotificaciones)?></div><?php else: ?>
 <section class="panel-formulario panel-notificaciones"><h2>Personas interesadas en tus productos</h2><p class="ayuda-formulario">Esta información solo está disponible para ti como vendedor de los productos.</p>
 <?php if(!$intereses): ?><p class="ayuda-formulario">Todavía no hay personas interesadas en tus productos.</p><?php else: ?><div class="lista-notificaciones"><?php foreach($intereses as $i): ?><article class="notificacion-item"><div class="notificacion-meta"><strong><a href="vendedor.php?id=<?=(int)$i["usuario_id"]?>" title="Ver información de contacto de <?=h($i["usuario"])?>"><?=h($i["usuario"])?></a></strong><time><?=h($i["fecha"])?></time></div><p>Está interesado en <a href="index.php?id=<?=(int)$i["producto_id"]?>"><?=h($i["titulo"])?></a>.</p><div class="acciones-mi-interes"><a class="boton boton-enviar-mensaje" href="mi_cuenta.php?tab=mensajes&amp;para=<?=rawurlencode($i["usuario"])?>">Enviar mensaje</a></div></article><?php endforeach; ?></div><?php endif; ?></section>
 <?php endif; ?>
