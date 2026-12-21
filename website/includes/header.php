@@ -22,10 +22,11 @@ $totalActividadHeader=$mensajesHeader+$avisosHeader;
 </header>
 <!-- Navegación principal: el catálogo y el área personal son páginas independientes. -->
 <nav class="barra-navegacion" aria-label="Navegación principal"><div class="barra-navegacion-interior">
- <a class="enlace-navegacion <?=$paginaActiva==="catalogo"?"activa":""?>" href="index.php">Catálogo</a>
  <?php if($autenticadoHeader): ?>
- <a class="enlace-navegacion <?=in_array($paginaActiva,["perfil","productos","productos_interes","mensajes"],true)?"activa":""?>" href="mi_cuenta.php">Mi cuenta<?php if($totalActividadHeader>0): ?><span class="contador-nav"><?=$totalActividadHeader>99?"99+":$totalActividadHeader?></span><?php endif; ?></a>
- <?php if($adminHeader): ?><a class="enlace-navegacion <?=$paginaActiva==="usuarios"?"activa":""?>" href="admin_usuarios.php">Gestión de Usuarios</a><?php endif; ?>
+ <a class="enlace-navegacion <?=in_array($paginaActiva,["perfil","productos","productos_interes","mensajes","usuarios"],true)?"activa":""?>" href="mi_cuenta.php">Mi cuenta<?php if($totalActividadHeader>0): ?><span class="contador-nav"><?=$totalActividadHeader>99?"99+":$totalActividadHeader?></span><?php endif; ?></a>
+ <a class="enlace-navegacion <?=$paginaActiva==="catalogo"?"activa":""?>" href="index.php">Catálogo</a>
  <a class="enlace-navegacion enlace-salir" href="cerrar_sesion.php">Cerrar sesión</a>
+ <?php else: ?>
+ <a class="enlace-navegacion <?=$paginaActiva==="catalogo"?"activa":""?>" href="index.php">Catálogo</a>
  <?php endif; ?>
 </div></nav>
