@@ -3,6 +3,7 @@ ob_start();
 session_start();
 require_once "conexion.php";
 require_once "imagen_utils.php";
+require_once __DIR__ . "/includes/notificaciones_correo.php";
 
 if (!isset($_SESSION["usuario_id"], $_SESSION["usuario"])) {
     header("Location: login.php");
@@ -295,6 +296,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
                 $conexion->commit();
                 if ($imagenesQuitadas) borrarImagenesNoReferenciadas($conexion, $imagenesQuitadas);
+                $qAviso = $conexion->prepare("SELECT usuario FROM usuarios WHERE id=? LIMIT 1");
+                $qAviso->execute([$registro["usuario_id"] ?? $usuarioId]);
+                $vendedorAviso = $qAviso->fetchColumn() ?: ($_SESSION["usuario"] ?? "Usuario");
+                $urlProducto = "https://" . ($_SERVER["HTTP_HOST"] ?? "joedivael.infinityfree.me") .
+                    rtrim(str_replace("\\\\", "/", dirname($_SERVER["SCRIPT_NAME"] ?? "/")), "/") .
+                    "/index.php?id=" . (int)$idEditar;
+                notificarAdministrador($esEdicion ? "Producto modificado" : "Nuevo producto publicado", [
+                    "Evento" => $esEdicion ? "Modificación de producto" : "Nueva publicación",
+                    "Vendedor" => $vendedorAviso,
+                    "Título" => $titulo,
+                    "Precio" => number_format($precio, 2, ".", "") ,
+                    "Descripción" => $descripcion,
+                    "Producto" => $urlProducto,
+                    "Fecha" => date("Y-m-d H:i:s")
+                ]);
                 header("Location: mi_cuenta.php?guardado=1");
                 exit;
             } catch (Throwable $e) {
