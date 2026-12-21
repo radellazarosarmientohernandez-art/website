@@ -136,7 +136,17 @@ try {
 $notificacionesNoLeidas=count(array_filter($mensajesVisitantes,fn($m)=>!empty($m["contacto"])&&(int)$m["leido"]===0));
 $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 ?>
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Actividad - VentasHLG</title><link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>"></head><?php if(!$integrado): ?><body class="cuenta-body"><?php endif; ?>
+<?php if (!$integrado): ?>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Actividad - VentasHLG</title>
+<link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
+</head>
+<body class="cuenta-body">
+<?php endif; ?>
 <?php if(!$integrado): ?><header class="header"><div class="header-principal"><h2><a class="marca" href="index.php"><span class="marca-texto"><span>VentasHLG</span></span></a></h2><nav class="header-usuario"><span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(inicialUsuario($_SESSION["usuario"]))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?=($_SESSION["rol"]??"")==="admin"?"Administrador":"Miembro"?></small></span></span></span><a class="boton boton-cabecera boton-cabecera-secundario" href="mi_cuenta.php">Mi cuenta</a><a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mi_cuenta.php?tab=mensajes"><span class="icono-mensajes" aria-hidden="true">✉</span> Notificaciones<?php if($totalAvisos>0):?><span class="contador-notificaciones"><?=$totalAvisos>99?"99+":$totalAvisos?></span><?php endif;?></a><a class="logout" href="cerrar_sesion.php">Cerrar sesión</a></nav></div><span class="etiqueta">Tu actividad</span><h1 class="catalogo-titulo">Notificaciones</h1><p class="catalogo-descripcion">Consulta tus conversaciones, mensajes de visitantes y usuarios interesados en tus productos.</p></header><?php endif; ?>
 <?php if(!$integrado): ?><main class="pagina"><?php else: ?><section class="actividad-cuenta"><?php endif; ?>
 <?php if(!$integrado): ?>
