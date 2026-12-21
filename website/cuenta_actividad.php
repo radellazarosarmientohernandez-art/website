@@ -63,7 +63,7 @@ if($_SERVER["REQUEST_METHOD"]==="POST"){
    $q=$conexion->prepare("DELETE FROM mensajes WHERE (remitente_id=? AND destinatario_id=?) OR (remitente_id=? AND destinatario_id=?)");
    $q->execute([$yo,$otroId,$otroId,$yo]);
   }
-  header("Location: ".($integrado?"mi_cuenta.php?actividad=1&tab=conversaciones":"mi_cuenta.php?tab=mensajes"));exit;
+  header("Location: mi_cuenta.php?tab=mensajes");exit;
  }
  $destId=filter_var($_POST["destinatario_id"]??null,FILTER_VALIDATE_INT);$texto=trim($_POST["mensaje"]??"");
  if(!$destId||$destId===$yo||$texto===""||longitudTexto($texto)>5000)$error="Selecciona un destinatario y escribe un mensaje de hasta 5000 caracteres.";
@@ -163,7 +163,7 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 
 <div class="panel-formulario mensajes-layout"><aside><h2>Conversaciones</h2>
 <?php if(!$usuariosConChat):?><p class="ayuda-formulario">Todavía no tienes conversaciones.</p><?php endif;?>
-<?php foreach($usuariosConChat as $u):?><a class="contacto-mensaje <?=$destId===(int)$u["id"]?"activo":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&conversacion=' : 'mi_cuenta.php?tab=mensajes&conversacion=' ?><?=(int)$u["id"]?>"><?=h($u["usuario"])?><?php if((int)$u["no_leidos"]>0):?><span class="contador-contacto" aria-label="<?= (int)$u["no_leidos"] ?> mensajes sin leer"><?= (int)$u["no_leidos"]>99?"99+":(int)$u["no_leidos"] ?></span><?php endif;?></a><?php endforeach;?>
+<?php foreach($usuariosConChat as $u):?><a class="contacto-mensaje <?=$destId===(int)$u["id"]?"activo":""?>" href="mi_cuenta.php?tab=mensajes&conversacion=<?=(int)$u["id"]?>"><?=h($u["usuario"])?><?php if((int)$u["no_leidos"]>0):?><span class="contador-contacto" aria-label="<?= (int)$u["no_leidos"] ?> mensajes sin leer"><?= (int)$u["no_leidos"]>99?"99+":(int)$u["no_leidos"] ?></span><?php endif;?></a><?php endforeach;?>
 <h3 class="subtitulo-contactos">Otros usuarios</h3>
 <?php if(!$usuariosSinChat):?><p class="ayuda-formulario">No hay otros usuarios disponibles.</p><?php endif;?>
 <?php foreach($usuariosSinChat as $u):?><a class="contacto-mensaje contacto-sin-chat <?=$destId===(int)$u["id"]?"activo":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&conversacion=' : 'mi_cuenta.php?tab=mensajes&conversacion=' ?><?=(int)$u["id"]?>"><?=h($u["usuario"])?></a><?php endforeach;?></aside>
