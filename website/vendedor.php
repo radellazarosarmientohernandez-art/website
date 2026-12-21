@@ -33,7 +33,7 @@ $esPropio = $autenticado && $vendedor && (int)$_SESSION["usuario_id"] === (int)$
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= $vendedor ? "Vendedor: ".h($vendedor["usuario"]) : "Vendedor no encontrado" ?> - Galantis Shop</title>
+<title><?= $vendedor ? "Vendedor: ".h($vendedor["usuario"]) : "Vendedor no encontrado" ?> - VentasHLG</title>
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head><body class="catalogo-body">
 <?php $paginaActiva="catalogo"; $tituloCabecera="Información del vendedor"; $descripcionCabecera="Conoce al vendedor y explora sus productos publicados."; require __DIR__ . "/includes/header.php"; ?>
