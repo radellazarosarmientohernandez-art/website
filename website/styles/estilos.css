@@ -1896,3 +1896,12 @@ select,
  .mensajes-layout .acciones-seleccion{align-items:flex-start}
  .mensajes-layout .acciones-seleccion .boton{width:100%}
 }
+
+
+/* Búsqueda en lenguaje natural con IA */
+.busqueda-ia-form{display:flex;align-items:flex-end;gap:9px;flex:1 1 420px;max-width:590px;margin:0 12px 0 0;padding:10px 12px;background:#fff;border:1px solid #d7e3ef;border-radius:8px}
+.busqueda-ia-form label{display:grid;gap:6px;flex:1;min-width:0;color:#355b7d;font-size:12px;font-weight:600}
+.busqueda-ia-form input[type="search"]{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid #d7e3ef;border-radius:5px;background:#f7faff;color:#24384b;font:inherit}
+.busqueda-ia-form .boton{min-height:42px;margin:0;white-space:nowrap;background:#315f8c}
+.aviso-busqueda-ia{margin:0 0 14px;padding:11px 14px;border:1px solid #c9d9e9;border-radius:6px;background:#f2f7fc;color:#294b6a;font-size:13px}
+@media(max-width:650px){.busqueda-ia-form{flex-basis:100%;max-width:none;margin:0 0 10px;flex-wrap:wrap}.busqueda-ia-form label{flex-basis:100%}.busqueda-ia-form .boton{width:100%}}
