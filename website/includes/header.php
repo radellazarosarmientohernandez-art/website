@@ -7,8 +7,8 @@ $paginaActiva=$paginaActiva??"catalogo"; $tituloCabecera=$tituloCabecera??""; $d
 $autenticadoHeader=isset($_SESSION["usuario_id"],$_SESSION["usuario"]); $adminHeader=$autenticadoHeader&&(($_SESSION["rol"]??"")==="admin");
 $mensajesHeader=0; $avisosHeader=0;
 if($autenticadoHeader&&isset($conexion)){
- try{$q=$conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0");$q->execute([(int)$_SESSION["usuario_id"]]);$mensajesHeader=(int)$q->fetchColumn();}catch(Throwable $e){error_log("Contador de mensajes: ".$e->getMessage());}
- try{$q=$conexion->prepare("SELECT COUNT(*) FROM mensajes_visitantes WHERE vendedor_id=? AND leido=0 AND contacto IS NOT NULL AND TRIM(contacto)<>''");$q->execute([(int)$_SESSION["usuario_id"]]);$avisosHeader=(int)$q->fetchColumn();}catch(Throwable $e){error_log("Contador de avisos: ".$e->getMessage());}
+ try{$consultaHeader=$conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0");$consultaHeader->execute([(int)$_SESSION["usuario_id"]]);$mensajesHeader=(int)$consultaHeader->fetchColumn();}catch(Throwable $e){error_log("Contador de mensajes: ".$e->getMessage());}
+ try{$consultaHeader=$conexion->prepare("SELECT COUNT(*) FROM mensajes_visitantes WHERE vendedor_id=? AND leido=0 AND contacto IS NOT NULL AND TRIM(contacto)<>''");$consultaHeader->execute([(int)$_SESSION["usuario_id"]]);$avisosHeader=(int)$consultaHeader->fetchColumn();}catch(Throwable $e){error_log("Contador de avisos: ".$e->getMessage());}
 }
 $totalActividadHeader=$mensajesHeader+$avisosHeader;
 ?>
