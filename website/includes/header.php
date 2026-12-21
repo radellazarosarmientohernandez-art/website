@@ -20,14 +20,11 @@ $totalActividadHeader=$mensajesHeader+$avisosHeader;
  </nav></div>
  <?php if($tituloCabecera!==""): ?><div class="header-introduccion"><span class="etiqueta">Galantis Shop · Comunidad</span><h1 class="catalogo-titulo"><?=h($tituloCabecera)?></h1><?php if($descripcionCabecera!==""): ?><p class="catalogo-descripcion"><?=h($descripcionCabecera)?></p><?php endif; ?></div><?php endif; ?>
 </header>
-<!-- Las opciones privadas solo aparecen para usuarios autenticados. -->
+<!-- Navegación principal: el catálogo y el área personal son páginas independientes. -->
 <nav class="barra-navegacion" aria-label="Navegación principal"><div class="barra-navegacion-interior">
  <a class="enlace-navegacion <?=$paginaActiva==="catalogo"?"activa":""?>" href="index.php">Catálogo</a>
  <?php if($autenticadoHeader): ?>
- <a class="enlace-navegacion <?=$paginaActiva==="perfil"?"activa":""?>" href="mi_cuenta.php?tab=perfil">Mi perfil</a>
- <a class="enlace-navegacion <?=$paginaActiva==="productos"?"activa":""?>" href="mi_cuenta.php?tab=productos">Mis Productos</a>
- <a class="enlace-navegacion <?=$paginaActiva==="productos_interes"?"activa":""?>" href="mi_cuenta.php?tab=productos_interes">Productos de Interés</a>
- <a class="enlace-navegacion <?=$paginaActiva==="mensajes"?"activa":""?>" href="mi_cuenta.php?tab=mensajes">Mensajes / Notificaciones<?php if($totalActividadHeader>0): ?><span class="contador-nav"><?=$totalActividadHeader>99?"99+":$totalActividadHeader?></span><?php endif; ?></a>
+ <a class="enlace-navegacion <?=in_array($paginaActiva,["perfil","productos","productos_interes","mensajes"],true)?"activa":""?>" href="mi_cuenta.php">Mi cuenta<?php if($totalActividadHeader>0): ?><span class="contador-nav"><?=$totalActividadHeader>99?"99+":$totalActividadHeader?></span><?php endif; ?></a>
  <?php if($adminHeader): ?><a class="enlace-navegacion <?=$paginaActiva==="usuarios"?"activa":""?>" href="admin_usuarios.php">Gestión de Usuarios</a><?php endif; ?>
  <a class="enlace-navegacion enlace-salir" href="cerrar_sesion.php">Cerrar sesión</a>
  <?php endif; ?>
