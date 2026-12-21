@@ -1741,3 +1741,23 @@ select,
     display: grid !important;
     visibility: visible !important;
 }
+
+
+/* Navegación de áreas: indicador azul coherente con la identidad visual del sitio. */
+.enlace-navegacion:hover {
+    color: #244f7d;
+    background: #edf4fc;
+}
+.enlace-navegacion.activa {
+    color: #244f7d;
+    border-bottom-color: #5d8dbb;
+}
+.pestanas-cuenta .pestana-mensajes.activa {
+    color: #fff;
+    background: #315f88;
+    box-shadow: 0 2px 7px rgba(31, 65, 105, .14);
+}
+.pestanas-cuenta .pestana-mensajes:not(.activa):hover {
+    color: #244f7d;
+    background: #f7faff;
+}
