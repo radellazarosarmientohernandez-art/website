@@ -354,14 +354,20 @@ $idEditarGet = filter_input(INPUT_GET, "editar", FILTER_VALIDATE_INT);
 $contenidoEditar = null;
 $imagenesEditar = [];
 if ($idEditarGet) {
-    $contenidoEditar = buscarContenido($conexion, $idEditarGet, $esAdmin, $usuarioId);
-    if (!$contenidoEditar) {
-        http_response_code(403);
-        exit("No tienes permiso para modificar ese contenido.");
+    try {
+        $contenidoEditar = buscarContenido($conexion, $idEditarGet, $esAdmin, $usuarioId);
+        if (!$contenidoEditar) {
+            http_response_code(403);
+            exit("No tienes permiso para modificar ese producto.");
+        }
+        $q = $conexion->prepare("SELECT id, imagen FROM contenido_imagenes WHERE contenido_id=? ORDER BY id");
+        $q->execute([$idEditarGet]);
+        $imagenesEditar = $q->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        error_log("No se pudo cargar el producto para editar: " . $e->getMessage());
+        $error = "No se pudo cargar el producto para editar. La sección de tu cuenta sigue disponible.";
+        $contenidoEditar = null;
     }
-    $q = $conexion->prepare("SELECT id, imagen FROM contenido_imagenes WHERE contenido_id=? ORDER BY id");
-    $q->execute([$idEditarGet]);
-    $imagenesEditar = $q->fetchAll(PDO::FETCH_ASSOC);
 }
 
 // Cargar productos solo cuando se abre su pestaña. Un error aquí no debe bloquear el perfil ni la actividad.
