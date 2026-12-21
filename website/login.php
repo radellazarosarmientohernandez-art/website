@@ -4,11 +4,11 @@ require_once "conexion.php";
 
 function destinoSeguro($destino) {
     $destino = (string)$destino;
-    // Permite regresar al catálogo o a un detalle de producto.
+    // Tras iniciar sesión, el destino predeterminado es el área privada. Se conservan los retornos seguros al catálogo cuando el acceso se inició desde una acción de producto.
     if ($destino === "index.php" || preg_match('/^index\\.php\\?id=[1-9][0-9]*(?:#interes)?$/', $destino)) {
         return $destino;
     }
-    return "index.php";
+    return "mi_cuenta.php";
 }
 
 $destinoRetorno = destinoSeguro($_POST["return"] ?? $_GET["return"] ?? "");
