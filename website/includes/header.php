@@ -14,7 +14,7 @@ $totalActividadHeader=$mensajesHeader+$avisosHeader;
 ?>
 <!-- Cabecera única reutilizada en las páginas públicas y privadas. -->
 <header class="header"><div class="header-principal">
- <h2><a class="marca" href="index.php"><span class="marca-texto"><span>Galantis Shop</span></span></a></h2>
+ <h2><a class="marca" href="<?= $autenticadoHeader ? "mi_cuenta.php" : "index.php" ?>"><span class="marca-texto"><span>Galantis Shop</span></span></a></h2>
  <nav class="header-usuario" aria-label="Acceso">
  <?php if(!$autenticadoHeader): ?><a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a><a class="boton boton-cabecera" href="registro.php">Registrarse</a><?php endif; ?>
  </nav></div>
