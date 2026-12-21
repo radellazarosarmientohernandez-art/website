@@ -23,6 +23,13 @@ function longitudTexto($texto) {
 
 $usuarioId = (int)$_SESSION["usuario_id"];
 $esAdmin = (($_SESSION["rol"] ?? "") === "admin");
+$tabCuenta = (string)($_GET["tab"] ?? "productos");
+if ($tabCuenta === "conversaciones" || $tabCuenta === "notificaciones") $tabCuenta = "mensajes";
+if ($tabCuenta === "mis_intereses") $tabCuenta = "productos_interes";
+if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes", "personas_interesadas"], true)) $tabCuenta = "productos";
+$tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
+$error = "";
+$mensaje = "";
 $mensajesNoLeidos = 0;
 $mensajesVisitantesNoLeidos = 0;
 $personasInteresadasCount = 0;
@@ -56,19 +63,28 @@ try {
     error_log("No se pudo consultar el contador de mensajes de visitantes: " . $e->getMessage());
 }
 $mensajesNoLeidos += $mensajesVisitantesNoLeidos;
-$error = "";
-$mensaje = "";
-$usuarioConsulta = $conexion->prepare(
-    "SELECT id, usuario, rol, telefono, nombre_completo, foto_perfil, correo, direccion
-     FROM usuarios WHERE id = ? LIMIT 1"
-);
-$usuarioConsulta->execute([$usuarioId]);
-$perfil = $usuarioConsulta->fetch(PDO::FETCH_ASSOC);
-if (!$perfil) {
-    $_SESSION = [];
-    session_destroy();
-    header("Location: login.php");
-    exit;
+$usuarioConsulta = null;
+$perfil = [
+    "id" => $usuarioId, "usuario" => (string)$_SESSION["usuario"], "rol" => (string)($_SESSION["rol"] ?? "miembro"),
+    "telefono" => "", "nombre_completo" => "", "foto_perfil" => null, "correo" => "", "direccion" => ""
+];
+try {
+    $usuarioConsulta = $conexion->prepare(
+        "SELECT id, usuario, rol, telefono, nombre_completo, foto_perfil, correo, direccion
+         FROM usuarios WHERE id = ? LIMIT 1"
+    );
+    $usuarioConsulta->execute([$usuarioId]);
+    $perfilDB = $usuarioConsulta->fetch(PDO::FETCH_ASSOC);
+    if ($perfilDB) $perfil = $perfilDB;
+    else {
+        $_SESSION = [];
+        session_destroy();
+        header("Location: login.php");
+        exit;
+    }
+} catch (Throwable $e) {
+    error_log("No se pudo cargar el perfil de la cuenta: " . $e->getMessage());
+    if ($tabCuenta === "perfil") $error = "No se pudieron cargar los datos del perfil. Inténtalo de nuevo más tarde.";
 }
 
 if (empty($_SESSION["csrf_token"])) {
@@ -181,8 +197,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 );
                 $q->execute([$telefono, $nombre ?: null, $correo ?: null, $direccion ?: null, $foto, $usuarioId]);
                 $mensaje = "Los datos del perfil se actualizaron correctamente.";
+                $usuarioConsulta = $conexion->prepare(
+                    "SELECT id, usuario, rol, telefono, nombre_completo, foto_perfil, correo, direccion FROM usuarios WHERE id=? LIMIT 1"
+                );
                 $usuarioConsulta->execute([$usuarioId]);
-                $perfil = $usuarioConsulta->fetch(PDO::FETCH_ASSOC);
+                $perfilActualizado = $usuarioConsulta->fetch(PDO::FETCH_ASSOC);
+                if ($perfilActualizado) $perfil = $perfilActualizado;
             }
         }
     }
@@ -344,22 +364,27 @@ if ($idEditarGet) {
     $imagenesEditar = $q->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// Prioriza los productos que han despertado más interés entre los usuarios.
-$sqlProductosCuenta="SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor,
- (SELECT imagen FROM contenido_imagenes WHERE contenido_id=c.id ORDER BY id LIMIT 1) AS portada,
- (SELECT COUNT(*) FROM intereses i WHERE i.producto_id=c.id) AS total_interesados
- FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id";
-if($esAdmin){$q=$conexion->query($sqlProductosCuenta." ORDER BY total_interesados DESC,c.fecha_actualizacion DESC,c.id DESC");}
-else{$q=$conexion->prepare($sqlProductosCuenta." WHERE c.usuario_id=? ORDER BY total_interesados DESC,c.fecha_actualizacion DESC,c.id DESC");$q->execute([$usuarioId]);}
-$contenidos = $q->fetchAll(PDO::FETCH_ASSOC);
-
+// Cargar productos solo cuando se abre su pestaña. Un error aquí no debe bloquear el perfil ni la actividad.
+$contenidos = [];
 $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
-
-$tabCuenta = $_GET["tab"] ?? "productos";
-if ($tabCuenta === "conversaciones" || $tabCuenta === "notificaciones") $tabCuenta = "mensajes";
-if ($tabCuenta === "mis_intereses") $tabCuenta = "productos_interes";
-if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes", "personas_interesadas"], true)) $tabCuenta = "productos";
-$tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
+if ($tabCuenta === "productos" || $mostrarFormulario) {
+    try {
+        $sqlProductosCuenta = "SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor,
+         (SELECT imagen FROM contenido_imagenes WHERE contenido_id=c.id ORDER BY id LIMIT 1) AS portada,
+         (SELECT COUNT(*) FROM intereses i WHERE i.producto_id=c.id) AS total_interesados
+         FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id";
+        if ($esAdmin) {
+            $q = $conexion->query($sqlProductosCuenta . " ORDER BY total_interesados DESC,c.fecha_actualizacion DESC,c.id DESC");
+        } else {
+            $q = $conexion->prepare($sqlProductosCuenta . " WHERE c.usuario_id=? ORDER BY total_interesados DESC,c.fecha_actualizacion DESC,c.id DESC");
+            $q->execute([$usuarioId]);
+        }
+        $contenidos = $q->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        error_log("No se pudieron cargar los productos de Mi cuenta: " . $e->getMessage());
+        $error = "No se pudieron cargar tus productos. Las demás secciones de Mi cuenta siguen disponibles.";
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
