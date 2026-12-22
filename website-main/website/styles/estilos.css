@@ -1091,10 +1091,12 @@ strong, b,
 .login-body:has(.registro-container) .site-footer {
     position: relative;
     z-index: 1;
-    width: min(780px, 100%);
+    width: min(460px, 90%);
     margin: 0 auto;
     color: rgba(255,255,255,.78);
     border-top-color: rgba(255,255,255,.2);
+    text-align: center;
+    justify-content: center;
 }
 .login-body:has(.registro-container) .site-footer span:last-child {
     color: rgba(255,255,255,.78);
