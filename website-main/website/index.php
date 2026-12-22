@@ -97,6 +97,29 @@ $csrf = $_SESSION["csrf_token"];
 $mensajeAccion = "";
 $errorAccion = "";
 $comentarios = [];
+
+// Reanuda únicamente la acción que el visitante inició antes de autenticarse.
+// La intención se guarda en la sesión desde el POST original, no desde la URL.
+if ($producto && $autenticado && isset($_GET["continuar"])) {
+    $pendiente = $_SESSION["accion_pendiente_producto"] ?? null;
+    $accionContinuar = (string)$_GET["continuar"];
+    $idContinuar = (int)$producto["id"];
+    if (is_array($pendiente)
+        && (int)($pendiente["producto_id"] ?? 0) === $idContinuar
+        && ($pendiente["accion"] ?? "") === $accionContinuar
+        && in_array($accionContinuar, ["interes", "quitar_interes"], true)) {
+        unset($_SESSION["accion_pendiente_producto"]);
+        if ($accionContinuar === "interes" && (int)$producto["usuario_id"] !== (int)$_SESSION["usuario_id"]) {
+            $st = $conexion->prepare("INSERT IGNORE INTO intereses (producto_id, usuario_id, vendedor_id) VALUES (?, ?, ?)");
+            $st->execute([$idContinuar, (int)$_SESSION["usuario_id"], (int)$producto["usuario_id"]]);
+        } elseif ($accionContinuar === "quitar_interes") {
+            $st = $conexion->prepare("DELETE FROM intereses WHERE producto_id = ? AND usuario_id = ?");
+            $st->execute([$idContinuar, (int)$_SESSION["usuario_id"]]);
+        }
+    }
+    header("Location: index.php?id=" . $idContinuar . "#interes");
+    exit;
+}
 $yaInteresado = false;
 $personasInteresadas = [];
 
@@ -156,7 +179,12 @@ if ($producto && $_SERVER["REQUEST_METHOD"] === "POST") {
         }
     } elseif ($accion === "interes") {
         if (!$autenticado) {
-            $destino = "index.php?id=".(int)$producto["id"]."#interes";
+            // Se conserva la acción original para ejecutarla tras el inicio de sesión.
+            $_SESSION["accion_pendiente_producto"] = [
+                "accion" => $accion,
+                "producto_id" => (int)$producto["id"]
+            ];
+            $destino = "index.php?id=".(int)$producto["id"]."&continuar=".$accion."#interes";
             header("Location: login.php?return=".rawurlencode($destino));
             exit;
         }
