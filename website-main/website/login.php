@@ -4,13 +4,8 @@ require_once "conexion.php";
 
 function destinoSeguro($destino) {
     $destino = (string)$destino;
-    // Solo se permiten destinos internos concretos; nunca URLs externas.
-    if ($destino === "index.php"
-        || preg_match('/^index\\.php\\?id=[1-9][0-9]*(?:#interes)?$/', $destino)
-        || preg_match('/^index\\.php\\?id=[1-9][0-9]*&continuar=(?:interes|quitar_interes)#interes$/', $destino)
-        || $destino === "mi_cuenta.php?tab=productos&crear=1"
-        || preg_match('/^mi_cuenta\\.php\\?tab=mensajes&para=[a-z0-9._-]{3,50}$/', $destino)
-        || preg_match('/^vendedor\\.php\\?id=[1-9][0-9]*$/', $destino)) {
+    // Tras iniciar sesión, el destino predeterminado es el área privada. Se conservan los retornos seguros al catálogo cuando el acceso se inició desde una acción de producto.
+    if ($destino === "index.php" || preg_match('/^index\\.php\\?id=[1-9][0-9]*(?:#interes)?$/', $destino)) {
         return $destino;
     }
     return "mi_cuenta.php";
