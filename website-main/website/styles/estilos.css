@@ -1956,3 +1956,35 @@ select,
         width: 100%;
     }
 }
+
+
+/* Marco definido para cada tarjeta de producto, incluida su zona de acciones. */
+.contenedor-tarjeta {
+    overflow: hidden;
+    background: #f7faff;
+    border: 1px solid #b9cde5;
+    border-radius: 10px;
+    box-shadow: 0 5px 16px rgba(31, 65, 105, .07);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.contenedor-tarjeta:hover {
+    border-color: #7fa6d0;
+    box-shadow: 0 10px 24px rgba(31, 65, 105, .13);
+    transform: translateY(-3px);
+}
+.contenedor-tarjeta .tarjeta-contenido {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+}
+.contenedor-tarjeta .tarjeta-contenido:hover {
+    border: 0;
+    box-shadow: none;
+    transform: none;
+}
+.contenedor-tarjeta .acciones-tarjeta {
+    border: 0;
+    border-top: 1px solid #d5e1ef;
+    border-radius: 0;
+}
