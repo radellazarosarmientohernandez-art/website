@@ -1908,3 +1908,51 @@ select,
 .registro-container .separador-formulario {
     grid-column: 1 !important;
 }
+
+
+/* Pie de autor en acceso y registro: bloque compacto, centrado y legible */
+.login-body .site-footer,
+.login-body:not(:has(.registro-container)) .site-footer,
+.login-body:has(.registro-container) .site-footer {
+    display: flex;
+    width: min(460px, calc(100% - 24px));
+    min-height: 0;
+    margin: 0 auto 18px;
+    padding: 13px 18px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: rgba(245, 249, 255, .88);
+    background: rgba(8, 27, 49, .62);
+    border: 1px solid rgba(218, 234, 252, .25);
+    border-top: 1px solid rgba(218, 234, 252, .25);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+    text-align: center;
+    line-height: 1.55;
+    backdrop-filter: blur(8px);
+}
+.login-body .site-footer span,
+.login-body .site-footer span:last-child {
+    display: block;
+    max-width: 100%;
+    color: rgba(245, 249, 255, .88);
+    overflow-wrap: anywhere;
+}
+.login-body:has(.registro-container) .site-footer {
+    width: min(780px, calc(100% - 24px));
+}
+@media (max-width: 620px) {
+    .login-body .site-footer,
+    .login-body:not(:has(.registro-container)) .site-footer,
+    .login-body:has(.registro-container) .site-footer {
+        width: min(100%, 460px);
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        gap: 4px;
+    }
+    .login-body:has(.registro-container) .site-footer {
+        width: 100%;
+    }
+}
