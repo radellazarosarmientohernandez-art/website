@@ -1,5 +1,6 @@
 name: Deploy to InfinityFree
 
+# Triggered to synchronize the restored main branch with InfinityFree.
 on:
   push:
     branches:
