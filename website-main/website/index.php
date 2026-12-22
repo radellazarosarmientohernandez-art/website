@@ -278,7 +278,7 @@ if ($producto) {
    <?php else: ?>
     <form method="post"><input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="interes"><button class="boton" type="submit">Me interesa</button></form>
    <?php endif; ?>
-  <?php elseif(!$autenticado): ?><a class="boton" href="login.php?return=<?=rawurlencode("index.php?id=".(int)$producto["id"]."#interes")?>">Inicia sesión para indicar interés</a><?php else: ?><span class="estado-interes">Este es tu producto</span><?php endif; ?>
+  <?php elseif(!$autenticado): ?><form method="post"><input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="interes"><button class="boton" type="submit">Me interesa</button></form><?php else: ?><span class="estado-interes">Este es tu producto</span><?php endif; ?>
   </div>
  </section>
  <?php if($autenticado && (int)$producto["usuario_id"] === (int)$_SESSION["usuario_id"]): ?>
