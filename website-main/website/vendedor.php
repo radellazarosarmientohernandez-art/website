@@ -51,7 +51,7 @@ $esPropio = $autenticado && $vendedor && (int)$_SESSION["usuario_id"] === (int)$
 <h1><?=h($vendedor["nombre_completo"] ?: $vendedor["usuario"])?></h1>
 <p>@<?=h($vendedor["usuario"])?></p>
 <?php if(!empty($vendedor["telefono"])): ?><a class="vendedor-telefono" href="tel:<?=h(preg_replace('/[^0-9+]/','',$vendedor["telefono"]))?>">Teléfono: <?=h($vendedor["telefono"])?></a><?php endif; ?>
-<?php if($autenticado && !$esPropio): ?><a class="boton boton-enviar-mensaje" href="mi_cuenta.php?tab=mensajes&amp;para=<?=rawurlencode($vendedor["usuario"])?>">Enviar mensaje</a><?php elseif(!$autenticado): ?><a class="boton boton-secundario" href="login.php?return=<?=rawurlencode("vendedor.php?id=".(int)$vendedor["id"])?>">Inicia sesión para contactar</a><?php endif; ?>
+<?php if($autenticado && !$esPropio): ?><a class="boton boton-enviar-mensaje" href="mi_cuenta.php?tab=mensajes&amp;para=<?=rawurlencode($vendedor["usuario"])?>">Enviar mensaje</a><?php elseif(!$autenticado): ?><a class="boton boton-secundario" href="login.php?return=<?=rawurlencode("mi_cuenta.php?tab=mensajes&para=".$vendedor["usuario"])?>">Inicia sesión para enviar mensaje</a><?php endif; ?>
 
 </div>
 </section>
