@@ -198,7 +198,11 @@ if ($producto && $_SERVER["REQUEST_METHOD"] === "POST") {
         }
     } elseif ($accion === "quitar_interes") {
         if (!$autenticado) {
-            $destino = "index.php?id=".(int)$producto["id"]."#interes";
+            $_SESSION["accion_pendiente_producto"] = [
+                "accion" => $accion,
+                "producto_id" => (int)$producto["id"]
+            ];
+            $destino = "index.php?id=".(int)$producto["id"]."&continuar=".$accion."#interes";
             header("Location: login.php?return=".rawurlencode($destino));
             exit;
         }
