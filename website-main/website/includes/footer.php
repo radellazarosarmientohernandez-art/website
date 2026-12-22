@@ -91,6 +91,29 @@
         function guardarPosicion() {
             sessionStorage.setItem(clave, String(window.scrollY || window.pageYOffset || 0));
         }
+
+        // Al abrir la conversación desde la lista de usuarios, la URL cambia
+        // (se añade otro ID). Guardamos también la posición para esa URL destino.
+        document.addEventListener("click", function (evento) {
+            const enlace = evento.target.closest("a[href]");
+            if (!enlace) return;
+            try {
+                const destino = new URL(enlace.href, location.href);
+                if (destino.origin !== location.origin ||
+                    destino.pathname !== location.pathname ||
+                    !destino.pathname.endsWith("/mi_cuenta.php") ||
+                    destino.searchParams.get("tab") !== "mensajes" ||
+                    (!destino.searchParams.has("conversacion") && !destino.searchParams.has("para"))) {
+                    return;
+                }
+                const y = String(window.scrollY || window.pageYOffset || 0);
+                sessionStorage.setItem(clave, y);
+                sessionStorage.setItem("ventashlg-scroll:" + destino.pathname + destino.search, y);
+            } catch (error) {
+                // Si el enlace no puede interpretarse, continúa la navegación normal.
+            }
+        });
+
         window.addEventListener("pagehide", guardarPosicion);
         window.addEventListener("beforeunload", guardarPosicion);
         window.addEventListener("scroll", function () {
