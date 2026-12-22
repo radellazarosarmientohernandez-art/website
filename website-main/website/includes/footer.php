@@ -68,7 +68,17 @@
             });
         }
         actualizarBoton();
-        const posicionGuardada = sessionStorage.getItem(clave);
+
+        // En inicio de sesión y registro, un error de validación debe quedar visible
+        // arriba del formulario; en ese caso no restauramos el scroll anterior.
+        const errorFormulario = document.body.classList.contains("login-body")
+            && document.querySelector(".login-container .error");
+        if (errorFormulario) {
+            sessionStorage.removeItem(clave);
+            window.scrollTo(0, 0);
+        }
+
+        const posicionGuardada = errorFormulario ? null : sessionStorage.getItem(clave);
         if (posicionGuardada !== null) {
             const y = Number(posicionGuardada);
             if (Number.isFinite(y) && y >= 0) {
